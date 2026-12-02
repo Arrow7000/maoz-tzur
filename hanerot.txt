@@ -1,6 +1,78 @@
-הנֵּרוֹת הַלָּלוּ אֳנוּ מַדְלִיקִין עַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת וְעַל הַתְּשׁוּעוֹת וְעַל הַמִּלְחָמוֹת שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ בַּיָמִים הָהֵם בִּזְמַן הַזֶּה עַל יְדֵי כֹּּהֲנֶיךָ הַקּדוֹשִׁים. וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם וְאֵין לָנוּ רְשׁוּת להִשְׁתַּמֵשׁ בָּהֶן אֶלָּא לִראוֹתָן בִּלְבָד כְּדֵי לְהוֹדוֹת וּלְהַלֵּל לְשִׁמְךָ הַגָּדוֹל עַל נִסֶּיךָָ וְעַל נִפְלְאוֹתֶיךָ וְעַל יְשׁוּעָתֶיךָ׃
+Maoz Tzur — Menorah-lighting texts by nusach (rite)
+===========================================================================================================================
 
+Compiled 2026. Primary liturgical source of truth at runtime is src/content.ts;
+this file is a human-readable reference of the same texts. The app currently offers
+5 nusachot: Ashkenaz, Sefaradi, Edot HaMizrach, Chabad and Temani.
 
+DISCLAIMER: liturgical Hebrew is full of minor variants between printed siddurim and
+communities. These are faithful to the sources listed at the bottom but please have a
+competent Hebrew reader double-check before publishing anything religious.
 
+A) FIRST BLESSING BEFORE LIGHTING  (ברכת להדליק)
+--------------------------------------------------------------
 
-הנֵּרוֹת הַלָּלוּ אֳנוּ מַדְלִיקִין עַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת וְעַל הַתְּשׁוּעוֹת וְעַל הַמִּלְחָמוֹת שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ בַּיָמִים הָהֵם בִּזְמַן הַזֶּה עַל יְדֵי כֹּּהֲנֶיךָ הַקּדוֹשִׁים. וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם וְאֵין לָנוּ רְשׁוּת להִשְׁתַּמֵשׁ בָּהֶן אֶלָּא לִראוֹתָן בִּלְבָד כְּדֵי לְהוֹדוֹת וּלְהַלֵּל לְשִׁמְךָ הַגָּדוֹל עַל נִסֶּיךָָ וְעַל נִפְלְאוֹתֶיךָ וְעַל יְשׁוּעָתֶיךָ׃
+  [Ashkenaz (אשכנז)]
+    בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל חֲנֻכָּה׃
+
+  [Sefaradi (ספרדי) — fuller form, as in many Sefardi/Spanish-Portuguese siddurim]
+    בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר חֲנֻכָּה׃
+
+  [Chabad (חב"ד, Nusach Ha'Ari) — Siddur Torah Or / Siddur Tehillat Hashem]
+    בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר חֲנֻכָּה׃
+
+  [Edot HaMizrach (עדות המזרח) — compact “36-word” form per Ben Ish Chai / Kaf HaChaim / R' Ovadia Yosef]
+    בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר חֲנֻכָּה׃
+
+  [Temani, Baladi (תימן - בלדי) — per the Maharitz Tiklal]
+    בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל חֲנֻכָּה׃
+
+  NB: the only difference here is “nēr SHEL Ḥanukkaḥ” (Ashkenaz, Temani-Baladi)
+      vs “nēr Ḥanukkaḥ” (Sefaradi, Edot HaMizrach, Chabad — per the Arizal’s 13-word form).
+
+  Blessings 2 (she'asa nissim) and 3 (shehecheyanu, first night only) are effectively
+  identical in every rite, so they are shared in the app rather than per-nusach.
+
+B) HANEROT HALALU AFTER LIGHTING  (הנרות הללו)
+--------------------------------------------------------------
+
+  [Ashkenaz (אשכנז)]
+    הַנֵּרוֹת הַלָּלוּ אָֽנוּ מַדְלִיקִין, עַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת (וְעַל הַתְּשׁוּעוֹת וְעַל הַמִּלְחָמוֹת), שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְמַן הַזֶּה, עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִים.
+    וְכָל שְמוֹנַת יְמֵי חֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵן, וְאֵין לָנוּ רְשׁוּת לְהִשְׁתַּמֵּשׁ בָּהֵן, אֶלָּא לִרְאוֹתָן בִּלְבָד, כְּדֵי לְהוֹדוֹת וּלְהַלֵל לְשִׁמְךָ הַגָּדוֹל (י"ג: לִשְמֶךָ), עַל נִסֶּיךָ וְעַל נִפְלְאוֹתֶיךָ וְעַל יְשׁוּעָתֶךָ׃
+
+  [Sefaradi (ספרדי) — fuller form, as in many Sefardi/Spanish-Portuguese siddurim]
+    הַנֵּרוֹת הַלָּלוּ אָנַֽחְנוּ מַדְלִיקִים, עַל הַנִּסִּים וְעַל הָפּוּרְקָן וְעַל הָגְּבוּרוֹת וְעַל הַתְּשׁוּעוֹת וְעַל הַנִּפְלָאוֹת וְעַל הַנֶחָמוֹת, שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְמַן הַזֶּה, עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִים.
+    וְכָל שְמוֹנַת יְמֵי הָחֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם, וְאֵין לָנוּ רְשׁוּת לְהִשְׁתַּמֵּשׁ בָּהֵם, אֶלָּא לִרְאוֹתָם בִּלְבָד, כְּדֵי לְהוֹדוֹת לִשְמֶךָ, עַל נִסֶּיךָ וְעַל נִפְלְאוֹתֶיךָ וְעַל יְשׁוּעוֹתֶיךָ׃
+
+  [Chabad (חב"ד, Nusach Ha'Ari) — Siddur Torah Or / Siddur Tehillat Hashem]
+    הַנֵּרוֹת הַלָּלוּ אָנוּ מַדְלִיקִין, עַל הַתְּשׁוּעוֹת וְעַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת, שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בִּזְמַן הַזֶּה, עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים.
+    וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם, וְאֵין לָנוּ רְשׁוּת לְהִשׁתַּמֵשׁ בָּהֵן, אֶלָּא לִרְאוֹתָן בִּלְבָד, כְּדֵי לְהוֹדוֹת וּלְהַלֵּל לְשִׁמְךָ הַגָּדוֹל, עַל נִסֶּיךָ וְעַל נִפְלָאוֹתֶיךָ וְעַל יְשׁוּעוֹתֶיךָ.
+
+  [Edot HaMizrach (עדות המזרח) — compact “36-word” form per Ben Ish Chai / Kaf HaChaim / R' Ovadia Yosef]
+    הַנֵּרוֹת הַלָּלוּ אֲנַחְנוּ מַדְלִיקִין, עַל הַנִּסִּים וְעַל הַתְּשׁוּעוֹת וְעַל הַנִּפְלָאוֹת, שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים.
+    וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ, וְאֵין לָנוּ רְשׁוּת לְהִשׁתַּמֵשׁ בָּהֵם, אֶלָּא לִרְאוֹתָם בִּלְבָד, כְּדֵי לְהוֹדוֹת לְשִׁמְךָ, עַל נִסֶּיךָ נִפְלָאוֹתֶיךָ וּתְשׁוּעוֹתֶיךָ.
+
+  [Temani, Baladi (תימן - בלדי) — per the Maharitz Tiklal]
+    הַנֵּרוֹת הַלָּלוּ אָנוּ מַדְלִיקִין, עַל הַתְּשׁוּעוֹת וְעַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת, שֶׁעָשִׂיתָ עִם אֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְמַן הַזֶּה, עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים.
+    וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם, וְאֵין לָנוּ רְשׁוּת לְהִשׁתַּמֵשׁ בָּהֵם, אֶלָּא לִרְאוֹתָן בִּלְבָד, כְּדֵי לְהוֹדוֹת לְשִׁמְךָ, עַל נִפְלָאוֹתֶיךָ וְעַל נִסֶּיךָ וְעַל יְשׁוּעָתֶךָ.
+
+  [Temani, Shami (תימן - שאמי) — Knesset HaGedolah nusach; not yet offered in the app]
+    הנרות הללו אנו מדליקין על הנסים ועל הפרקן ועל הגבורות ועל התשועות ועל הנפלאות ועל הנחמות. שעשית לאבותינו בימים ההם בזמן הזה על ידי כהניך הקדושים. וכל שמונת ימי חנכה הנרות הללו קדש הם ואין לנו רשות להשתמש בהם אלא לראותם בלבד כדי להודות לשמך על נסיך ועל נפלאותיך ועל ישועתך.
+
+C) ORIGINS (for background)
+--------------------------------------------------------------
+  Earliest known text: Masechet Soferim 20:4 (“הנירות האילו אנו מדליקין על הישועות ועל הנסים ועל הנפלאות…”).
+  The Tur (OH 676) records the order “teshu'ot, nissim, nifla'ot” — the basis for Chabad's
+  and the Yemenite-Baladi wording; Ashkenaz later expanded to “nissim, nifla'ot, teshu'ot,
+  milchamot”; Sefaradim expanded to “nissim, purkan, gevurot, teshu'ot, nifla'ot, nechamot”.
+  Some Edot HaMizrach / Sephardic siddurim trim to the 36-word form (see above).
+
+SOURCES
+--------------------------------------------------------------
+  - Hebrew Wikisource, “Seder Hadlakat Nerot Chanukah” (he.wikisource.org/wiki/סדר_הדלקת_נרות_חנוכה) and “Siddur Ashkenaz – Chanukah”
+  - Chabad.org “Hanerot Halalu” text page + Siddur Torah Or (Alter Rebbe) — used for the Chabad nusach
+  - Meshiv.co.il “Seder Hadlakat Nerot Chanukah Edot HaMizrach” — used for the Edot HaMizrach nusach
+  - Mikraeikodesh.org.il (R' Mordechai Eliyahu), Chanukah vol. — 36-word Sephardic form
+  - NosachTeiman.co.il “Birur ... 'Hanerot Halalu'” (Kovetz Halikha uMesora 5) — Yemenite Baladi & Shami texts
+  - nteiman.co.il Seder Hadlakat Nerot (Baladi) PDF — “shel” in the first bracha for Baladi
+  - halachayomit.co.il (R' Ovadia Yosef) & torah.bmkol.co.il — “shel” vs no-“shel” guidance

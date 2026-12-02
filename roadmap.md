@@ -1,9 +1,66 @@
 # Roadmap
 
-## Feature Roadmap
+## Feature Roadmap (committed / in-progress work)
 
 - [ ] List location of chosen candle lighting time
 - [ ] Allow user to change location of candle lighting time
-- [ ] Add nusach sefard and edut hamizrach content (& add selector back in)
+- [x] Add nusach Sefardi / Edut HaMizrach / Chabad / Temani content & keep the selector
+    - [x] Ashkenaz (existing)
+    - [x] Sefaradi (existing)
+    - [x] Chabad — fixed to the correct Arizal-based bracha (`ner ḥanukkah`, no `shel`) & corrected Hanerot text
+    - [x] Edot HaMizrach — added (compact 36-word Hanerot form per Ben Ish Chai / Kaf HaChaim)
+    - [x] Temani — added (Yemenite Baladi, per the Maharitz Tiklal)
+- [ ] Source all texts in `hanerot.txt` (now a labelled multi-nusach reference) & get a competent Hebrew review
+
+## Ideas & Feature Requests
+
+### Menorah visuals & animation
+- [ ] When the user has the **Chabad** nusach selected, swap the menorah SVG to one with straight branches instead of the curved ones 🙃 (the classic "Rambam-style" straight-line chanukiah) — `src/components/Menorah.tsx`
+- [ ] Make the menorah look slightly 3D and a bit more ornate (shadows, metal gradient, engraved base)
+- [ ] Let the user tilt/rotate the menorah slightly by dragging with a finger (like peeking around a hologram) — constrained tilt, not full 3D
+- [ ] When candles light up, **animate them igniting in halachic order**: shamash first, then the newest candle (leftmost) → moving rightwards. i.e. "leftmost candle first, moving towards the right"
+- [ ] Make lit candle flames gently flicker / waver so they look like real flames
+- [ ] Grey out the *shehecheyanu* blessing (and its title) on nights 2–8, since it's only said on the first night
+
+### Location / timing reliability
+- [ ] **Investigated (Sep 2026):** the app already sends raw coords to Hebcal (`geo=pos&latitude=…&longitude=…` in `CandleCountHelpers.ts`), so there's no separate *timing* call to Google. The only Google Maps call is **reverse geocoding** to get a pretty city name for "In {city} one lights…". Testing Hebcal `geo=pos`: its `location.city` just echoes the coords ("40°42′N 74°0′W…"), it does **not** reverse-geocode. So options:
+    - [ ] Drop the city name entirely (show time + coords) and delete the Google Maps call → then rotate/revoke the leaked key
+    - [ ] Or swap Google for a keyless reverse-geocoder (e.g. OpenStreetMap Nominatim) with caching
+    - [ ] Or check if Hebcal's newer API (v2 / `geo=city` endpoints) can return a city from coords, so we keep the nice UX with one fewer vendor
+    - ⚠️ The Google Maps API key is currently hard-coded in that file and is visible in git history — rotate/revoke it regardless of which option we pick.
+- [ ] **Bug:** granting only **coarse location** (Android) breaks things. Investigate why (likely high-accuracy assumption, timeout, or `PositionUnavailable` with low accuracy) and handle coarse location just as well as precise
+- [ ] Improve messaging when the user denies/limits location (already shows a message; make it more helpful + mention how to re-enable)
+
+### Selector / UI clarity
+- [ ] Make it far clearer that the floating "Aא" button opens the nusach / language switcher:
+    - [ ] Swap the cryptic "Aא" for a clearer affordance (e.g. "Nusach" pill, or a scroll/palette icon + label)
+    - [ ] Give the active nusach a more obvious "selected" treatment and show the current choice next to the opener
+    - [ ] Possibly auto-open the switcher once on first visit (one-time hint) — see old README idea re: flash on page load
+- [ ] Show each nusach in its own script/spelling? (nice-to-have, probably overkill)
+
+### Misc
+- [ ] Add English transliteration of the Hebrew (per old README)
+- [ ] Credit HebCal (old README todo)
+- [ ] Consider a shareable "tonight's lighting" card (candle count + time + text)
+
+## Fun ideas & easter eggs 👀
+
+- [ ] **Interactive lighting tutorial:** tap the shamash to "light" it, it then prompts you through the real ceremony — reciting each bracha as you go, then lighting candles left→right. Great for first-timers.
+- [ ] **Spin-the-dreidel mini game:** a tiny dreidel you tap to spin; lands on נ/ג/ה/ש with a playful toast ("Gimmel — take all the gelt!").
+- [ ] **Latke vs sufganiyah poll:** hidden counter/emoji wars at the bottom of the page; every Chanukah visit votes.
+- [ ] **8th-night finale:** confetti + a little "חג שמח!" burst when you've lit all 8 candles (only on the real 8th night, naturally).
+- [ ] **Konami code easter egg** (↑↑↓↓←→←→BA) — switches the menorah to a hidden disco/neon chanukiah for a minute.
+- [ ] **Developer console greeting:** keep the existing "Hi there fellow developer 👋" message, and add a hidden ASCII-art menorah + "חג שמח" printed when the user types `maoz` in the console.
+- [ ] **Read the blessings aloud** (Web Speech API TTS): a little speaker button next to each bracha with a decent Hebrew voice. Great accessibility win too.
+- [ ] **"Light for me" simulation:** when you're not near a real chanukiah (travel, office, hospital), a tap plays a silent timed animation of tonight's lighting you can follow along with.
+- [ ] **Countdown doodle:** in the off-season show 🕎 + 🍩 countdown with fun fact of the day.
+- [ ] **Tap the flame:** candles that "blow out" with a little whoosh if you tap/tilt the phone (maybe only as an explicit toy mode so it never messes up the real "state").
+- [ ] **Sufganiyah/jelly-donut "pong":** over-ambitious, but a tiny one-button game for the 8 days.
+- [ ] **Honour roll / credits easter egg:** typing `latke` reveals a hidden contributor credit + link to the repo octocat (also a reminder to finally add the GitHub link from the old README).
 
 ## Bugs to fix
+
+- [ ] Coarse location on Android breaks the lighting-time lookup (see Ideas above)
+- [ ] Hard-coded Google Maps API key in `src/components/CandleCount/CandleCountHelpers.ts` should be removed & rotated
+- [ ] The floating nusach button ("Aא") gives no hint what it does (see Ideas above)
+- [ ] `MaozTzur.test.tsx` imports a default export that doesn't exist (file only has a named `MaozTzur` export) — test is currently a no-op/failing

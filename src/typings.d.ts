@@ -2,6 +2,8 @@ interface ContentVersions {
   ashkenaz: string[];
   sefardi: string[];
   chabad: string[];
+  edotHamizrach: string[];
+  temani: string[];
 }
 
 type Nusach = keyof ContentVersions;

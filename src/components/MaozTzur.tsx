@@ -30,8 +30,10 @@ export function MaozTzur() {
 
   const nusachim: Option<Nusach>[] = [
     { label: "Ashkenaz", value: "ashkenaz" },
-    { label: "Sefardi", value: "sefardi" },
+    { label: "Sefaradi", value: "sefardi" },
+    { label: "Edot HaMizrach", value: "edotHamizrach" },
     { label: "Chabad", value: "chabad" },
+    { label: "Temani", value: "temani" },
   ];
 
   const [state, askLocationPermission] = useGetCandleCount();

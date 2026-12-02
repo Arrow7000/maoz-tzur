@@ -8,9 +8,7 @@
 - [x] Add number of candles to light for that evening
 - [x] Add lighting time for the user's location
 - [ ] Add English transliteration of the Hebrew
-- [ ] Add nusach Ashkenaz
-- [ ] Add nusach Sefarad
-- [ ] Add nusach Edut HaMizrach
+- [x] Add nusach switcher: Ashkenaz, Sefaradi, Edot HaMizrach, Chabad & Temani (see `src/content.ts`)
 - [ ] Add Octocat icon to link to repo on GitHub
 - [ ] Add credit to HebCal
 - [ ] Make Menorah display correct number of candles to light for the evening

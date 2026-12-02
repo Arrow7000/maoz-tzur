@@ -3,7 +3,7 @@
     margin: 0 auto;
     display: flex;
     justify-content: space-around;
-    flex-flow: row nowrap;
+    flex-flow: row wrap;
     align-items: stretch;
     font-family: "Open Sans", sans-serif;
     background-color: #223;

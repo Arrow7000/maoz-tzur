@@ -24,7 +24,7 @@ export function Selector({
       <div className="Selector__switches">
         <ButtonRow
           options={nusachimOptions}
-          type="language"
+          type="nusach"
           active={selectedNusach}
           setter={setNusach}
         />
