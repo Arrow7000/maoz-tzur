@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./MaozTzur.css";
-import { content } from "../content";
-import { Selector } from "./Selector";
+import { content, hasLanguage } from "../content";
+import { LanguageToggle, Selector } from "./Selector";
 import { CandleCount } from "./CandleCount/CandleCount";
 import { Menorah, numToDayMap } from "./Menorah";
-import Section from "./Section";
+import Section, { ShownLanguages } from "./Section";
 import Footer from "./Footer";
 import { isNusach } from "../helpers";
 import { useLocalStorage } from "../hooks/useLocalStorage";
@@ -14,7 +14,23 @@ import { getChanukahInfo } from "../chanukah";
 
 const savedNusachKey = "savedNusach";
 
-export function MaozTzur() {
+/** `key` is where the on/off choice is saved in localStorage */
+const languageOptions: { value: ExtraLanguage; label: string; key: string }[] =
+  [
+    {
+      value: "transliteration",
+      label: "Transliteration",
+      key: "showTransliteration",
+    },
+    { value: "english", label: "English", key: "showEnglish" },
+  ];
+
+interface Props {
+  /** The texts to show; tests can pass their own */
+  sections?: ContentSection[];
+}
+
+export function MaozTzur({ sections = content }: Props) {
   const [savedNusach, setSavedNusach] = useLocalStorage(savedNusachKey);
   const defaultNusach = isNusach(savedNusach) ? savedNusach : null;
 
@@ -38,6 +54,26 @@ export function MaozTzur() {
     { label: "Chabad", value: "chabad" },
     { label: "Temani", value: "temani" },
   ];
+
+  const [savedTransliteration, setSavedTransliteration] = useLocalStorage(
+    languageOptions[0].key
+  );
+  const [savedEnglish, setSavedEnglish] = useLocalStorage(
+    languageOptions[1].key
+  );
+  const shownLanguages: ShownLanguages = {
+    transliteration: savedTransliteration === "1",
+    english: savedEnglish === "1",
+  };
+  const toggleLanguage = (language: ExtraLanguage) => {
+    const set =
+      language === "transliteration" ? setSavedTransliteration : setSavedEnglish;
+    set(shownLanguages[language] ? undefined : "1");
+  };
+  // Only offer languages that some text actually has
+  const languageToggles: LanguageToggle[] = languageOptions
+    .filter(({ value }) => hasLanguage(sections, value))
+    .map(({ value, label }) => ({ value, label, on: shownLanguages[value] }));
 
   const today = useToday();
   const chanukahInfo = useMemo(() => getChanukahInfo(today), [today]);
@@ -64,8 +100,13 @@ export function MaozTzur() {
           info={chanukahInfo}
           location={location}
         />
-        {content.map((section) => (
-          <Section key={section.title} section={section} nusach={nusach} />
+        {sections.map((section) => (
+          <Section
+            key={section.title}
+            section={section}
+            nusach={nusach}
+            languages={shownLanguages}
+          />
         ))}
         <Footer />
       </div>
@@ -73,6 +114,8 @@ export function MaozTzur() {
         selectedNusach={nusach}
         nusachimOptions={nusachim}
         setNusach={changeNusach}
+        languageToggles={languageToggles}
+        toggleLanguage={toggleLanguage}
       />
     </section>
   );

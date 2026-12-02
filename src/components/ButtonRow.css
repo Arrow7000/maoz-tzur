@@ -1,39 +1,53 @@
 .ButtonRow__center {
-    text-align: center;
     margin: 0 auto;
     display: flex;
-    justify-content: space-around;
+    justify-content: center;
     flex-flow: row wrap;
-    align-items: stretch;
+    gap: 8px;
     font-family: "Open Sans", sans-serif;
-    background-color: #223;
     width: 100%;
 }
 
 .ButtonRow__button {
-    background-color: #223;
-    padding: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 14px;
     color: #ddddc8;
+    background-color: transparent;
     font-family: "Open Sans", sans-serif;
-    border: none;
-    border-top: 2px solid #223;
+    font-size: 15px;
+    border: 1px solid rgba(221, 221, 200, .35);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, border-color .15s;
 }
 
 .ButtonRow__button--nusach {
-    width: calc(100%/3);
-}
-
-.ButtonRow__button--language {
-    width: calc(100%/2);
+    flex: 1 1 calc(100% / 3 - 16px);
+    max-width: 200px;
 }
 
 .ButtonRow__button:focus {
     outline: 0;
 }
 
+.ButtonRow__button:focus-visible {
+    outline: 2px solid #ddddc8;
+    outline-offset: 2px;
+}
+
 .ButtonRow__button.selected {
-    background-color: #001;
-    border-color: #223;
+    background-color: #ddddc8;
+    border-color: #ddddc8;
+    color: #223;
+    font-weight: 600;
+}
+
+.ButtonRow__check {
+    font-size: .9em;
 }
 
 
@@ -42,6 +56,9 @@
 @media (min-width: 600px) {
     .ButtonRow__center {
         width: calc(100% - 40px);
+    }
+    .ButtonRow__button--nusach {
+        flex: 0 1 auto;
     }
 }
 

@@ -2,12 +2,21 @@ import React from "react";
 import "./Section.css";
 import { textFor } from "../content";
 
+export type ShownLanguages = Record<ExtraLanguage, boolean>;
+
 interface Props {
   section: ContentSection;
   nusach: Nusach;
+  /** Extra languages to show under each Hebrew paragraph, where available */
+  languages?: ShownLanguages;
 }
 
-function Section({ section, nusach }: Props) {
+const extraLanguages: { key: ExtraLanguage; lang: string }[] = [
+  { key: "transliteration", lang: "he-Latn" },
+  { key: "english", lang: "en" },
+];
+
+function Section({ section, nusach, languages }: Props) {
   const { title, subtitle, content } = section;
 
   return (
@@ -18,17 +27,32 @@ function Section({ section, nusach }: Props) {
       </div>
       <div className="text__area">
         {content.map((item, i) => {
-          const subContent = textFor(item, nusach).hebrew;
+          const variant = textFor(item, nusach);
 
           return (
-            <div key={i}>
+            <div key={i} className="Subsection">
               {item.title ? (
                 <h6 className="title title--text">{item.title}</h6>
               ) : null}
-              {subContent.map(item => (
-                <p key={item} className={`text ${"hebrew"}`}>
-                  {item}
-                </p>
+              {variant.hebrew.map((hebrew, j) => (
+                <div key={j} className="paragraph">
+                  <p className="text hebrew" lang="he">
+                    {hebrew}
+                  </p>
+                  {extraLanguages.map(({ key, lang }) => {
+                    const text = variant[key]?.[j];
+                    return languages?.[key] && text ? (
+                      <p
+                        key={key}
+                        className={`text extra extra--${key}`}
+                        lang={lang}
+                        dir="ltr"
+                      >
+                        {text}
+                      </p>
+                    ) : null;
+                  })}
+                </div>
               ))}
             </div>
           );

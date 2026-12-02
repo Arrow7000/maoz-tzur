@@ -24,10 +24,16 @@ export function ButtonRow<T extends string>({
             <button
               className={`ButtonRow__button ${
                 isActive ? "selected" : ""
-              } ButtonRow__button--${type} `}
+              } ButtonRow__button--${type}`}
               onClick={() => setter(sel.value)}
+              aria-pressed={isActive}
               key={sel.value}
             >
+              {isActive && (
+                <span className="ButtonRow__check" aria-hidden="true">
+                  ✓
+                </span>
+              )}
               {sel.label}
             </button>
           );

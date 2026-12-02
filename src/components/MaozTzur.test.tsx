@@ -248,3 +248,95 @@ describe("choosing a city", () => {
     screen.getByText("In London one lights at about 4:26 PM tonight");
   });
 });
+
+describe("selector", () => {
+  const opener = () => screen.getByRole("button", { expanded: false });
+
+  it("shows the current nusach on the opener and marks the selected one", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    await renderApp();
+    expect(opener().textContent).toContain("Ashkenaz");
+    await act(async () => {
+      fireEvent.click(opener());
+    });
+    expect(
+      screen.getByRole("button", { name: /Ashkenaz/, pressed: true })
+    ).toBeTruthy();
+
+    await click(/^Chabad$/);
+    expect(screen.getByRole("button", { name: /Chabad/, pressed: true })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Ashkenaz/, pressed: false })).toBeTruthy();
+    expect(screen.getByRole("button", { expanded: true }).textContent).toContain(
+      "Chabad"
+    );
+    expect(localStorage.getItem("savedNusach")).toBe("chabad");
+  });
+
+  it("offers no language toggles while no text has them", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    await renderApp();
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(document.querySelector(".extra")).toBeNull();
+  });
+});
+
+describe("transliteration and English", () => {
+  // Placeholder data for tests only: the shipped content has neither yet
+  const sections: ContentSection[] = [
+    {
+      title: "Test section",
+      subtitle: "",
+      content: [
+        {
+          variants: {
+            all: {
+              hebrew: ["אחד", "שתיים"],
+              transliteration: ["echad", "shtayim"],
+            },
+          },
+        },
+      ],
+    },
+  ];
+
+  const renderWith = () =>
+    act(async () => {
+      render(<MaozTzur sections={sections} />);
+    });
+
+  it("only offers languages some text has, and shows them under each paragraph", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    await renderWith();
+    const toggle = screen.getByRole("switch", { name: /Transliteration/ });
+    expect(screen.queryByRole("switch", { name: /English/ })).toBeNull();
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(screen.queryByText("echad")).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    const paragraphs = [...document.querySelectorAll(".paragraph")];
+    expect(paragraphs.map((p) => [...p.children].map((c) => c.textContent))).toEqual([
+      ["אחד", "echad"],
+      ["שתיים", "shtayim"],
+    ]);
+    const translit = screen.getByText("echad");
+    expect(translit.getAttribute("dir")).toBe("ltr");
+    expect(translit.classList.contains("extra--transliteration")).toBe(true);
+    expect(localStorage.getItem("showTransliteration")).toBe("1");
+  });
+
+  it("remembers the choice", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    localStorage.setItem("showTransliteration", "1");
+    await renderWith();
+    screen.getByText("shtayim");
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("switch", { name: /Transliteration/ }));
+    });
+    expect(screen.queryByText("shtayim")).toBeNull();
+    expect(localStorage.getItem("showTransliteration")).toBeNull();
+  });
+});
