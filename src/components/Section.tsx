@@ -1,6 +1,6 @@
 import React from "react";
 import "./Section.css";
-import { isAllContent } from "../content";
+import { textFor } from "../content";
 
 interface Props {
   section: ContentSection;
@@ -18,9 +18,7 @@ function Section({ section, nusach }: Props) {
       </div>
       <div className="text__area">
         {content.map((item, i) => {
-          const subContent = isAllContent(item.texts)
-            ? item.texts.all
-            : item.texts[nusach];
+          const subContent = textFor(item, nusach).hebrew;
 
           return (
             <div key={i}>
