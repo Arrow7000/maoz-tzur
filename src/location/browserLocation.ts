@@ -1,3 +1,5 @@
+import { nearestCity } from "./cities";
+import { browserTimezone } from "./timezone";
 import type { LocationFailure, LocationInfo } from "./types";
 
 export type BrowserLocationResult =
@@ -17,21 +19,22 @@ const options: PositionOptions = {
 
 export function getBrowserLocation(): Promise<BrowserLocationResult> {
   return new Promise((resolve) => {
-    if (!("geolocation" in navigator)) {
+    if (!("geolocation" in navigator) || !navigator.geolocation) {
       resolve({ type: "fail", reason: "unavailable" });
       return;
     }
 
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        const near = nearestCity(coords);
         resolve({
           type: "success",
           location: {
             latitude: coords.latitude,
             longitude: coords.longitude,
             // The browser's own timezone is the best guess for where it is
-            tzid: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            label: null,
+            tzid: browserTimezone() ?? near?.tzid ?? "UTC",
+            label: near?.name ?? null,
             source: "browser",
           },
         });
@@ -40,10 +43,24 @@ export function getBrowserLocation(): Promise<BrowserLocationResult> {
         resolve({
           type: "fail",
           reason:
-            error.code === error.PERMISSION_DENIED ? "denied" : "unavailable",
+            error.code === error.PERMISSION_DENIED
+              ? "denied"
+              : error.code === error.TIMEOUT
+                ? "timeout"
+                : "unavailable",
         });
       },
       options
     );
   });
+}
+
+/** True only if the user has already granted geolocation (no prompt) */
+export async function geolocationGranted(): Promise<boolean> {
+  try {
+    const status = await navigator.permissions?.query({ name: "geolocation" });
+    return status?.state === "granted";
+  } catch {
+    return false;
+  }
 }

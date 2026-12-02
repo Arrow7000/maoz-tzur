@@ -10,6 +10,7 @@ export const GrantLocationButton = styled.button`
   font-weight: bold;
   font-size: 1rem;
   line-height: 1rem;
+  margin: 0.25em;
 `;
 
 export const GoToMyZmanimButton = styled.button`
@@ -23,4 +24,17 @@ export const GoToMyZmanimButton = styled.button`
   font-size: 1rem;
   line-height: 1rem;
   margin: 0.5em;
+`;
+
+/** A small, quiet text button for refining the location */
+export const LinkButton = styled.button`
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 `;

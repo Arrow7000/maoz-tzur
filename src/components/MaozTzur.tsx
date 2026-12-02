@@ -62,8 +62,7 @@ export function MaozTzur() {
         <CandleCount
           today={today}
           info={chanukahInfo}
-          location={location.state}
-          requestLocation={location.requestBrowserLocation}
+          location={location}
         />
         {content.map((section) => (
           <Section key={section.title} section={section} nusach={nusach} />

@@ -28,65 +28,142 @@ function mockGeolocation(
   return getCurrentPosition;
 }
 
+function mockPermission(state: PermissionState) {
+  Object.defineProperty(navigator, "permissions", {
+    value: { query: vi.fn(async () => ({ state })) },
+    configurable: true,
+  });
+}
+
+/** The browser's own time zone (dates in tests stay in UTC) */
+function mockTimezone(timeZone: string) {
+  const original = Intl.DateTimeFormat.prototype.resolvedOptions;
+  vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockImplementation(
+    function (this: Intl.DateTimeFormat) {
+      return { ...original.call(this), timeZone };
+    }
+  );
+}
+
+/** What /api/geo answers: JSON from the edge function, or Vite's index.html */
+function mockGeoEndpoint(body: object | null) {
+  const fetchMock = vi.fn(async () =>
+    body
+      ? new Response(JSON.stringify(body), {
+          headers: { "content-type": "application/json" },
+        })
+      : new Response("<!doctype html>", { headers: { "content-type": "text/html" } })
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+const austin = {
+  city: "Austin",
+  subdivision: { code: "TX", name: "Texas" },
+  country: { code: "US", name: "United States" },
+  latitude: 30.27,
+  longitude: -97.74,
+  timezone: "America/Chicago",
+};
+
+/** Renders and lets the location sources settle */
+async function renderApp() {
+  await act(async () => {
+    render(<MaozTzur />);
+  });
+}
+
+const click = (name: RegExp) =>
+  act(async () => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  });
+
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   localStorage.clear();
+  mockTimezone("UTC"); // not a place, so no time zone fallback
+  mockGeoEndpoint(null); // like plain `vite dev`
+  mockPermission("prompt");
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("without a location", () => {
-  it("counts down to Chanukah", () => {
+  it("counts down to Chanukah", async () => {
     setToday("2026-12-02T12:00:00Z");
-    render(<MaozTzur />);
+    await renderApp();
     screen.getByText(/It is 2 days until the first night of Chanukah/);
   });
 
-  it("shows tonight's candle count and the location button", () => {
+  it("shows tonight's candle count and the ways to set a location", async () => {
     setToday("2026-12-06T12:00:00Z");
-    const { container } = render(<MaozTzur />);
+    await renderApp();
     screen.getByText(/Tonight one lights 3 candles/);
-    screen.getByRole("button", { name: /Use your location/ });
-    expect(container.querySelector("svg")).not.toBeNull();
+    screen.getByRole("button", { name: /Use my location/ });
+    screen.getByRole("button", { name: /Choose a city/ });
+    expect(document.querySelector("svg")).not.toBeNull();
   });
 
-  it("says to light before Shabbat on Friday", () => {
+  it("says to light before Shabbat on Friday", async () => {
     setToday("2026-12-04T12:00:00Z");
-    render(<MaozTzur />);
+    await renderApp();
     screen.getByText(/Tonight one lights 1 candle\b/);
     screen.getByText(/light them before the Shabbat candles/);
   });
 
-  it("says to light after Shabbat on Saturday night", () => {
+  it("says to light after Shabbat on Saturday night", async () => {
     setToday("2026-12-05T12:00:00Z");
-    render(<MaozTzur />);
+    await renderApp();
     screen.getByText(/light them after Shabbat ends/);
   });
 
-  it("shows the 8th day message", () => {
+  it("shows the 8th day message", async () => {
     setToday("2026-12-12T12:00:00Z");
-    render(<MaozTzur />);
+    await renderApp();
     screen.getByText(/8th day of Chanukah/);
-    expect(screen.queryByRole("button", { name: /Use your location/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Use my location/ })).toBeNull();
   });
 });
 
-describe("with a location", () => {
+describe("automatic location", () => {
+  it("falls back to the time zone, marked as approximate", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    mockTimezone("Europe/London");
+    await renderApp();
+    screen.getByText("In London one lights at about 4:26 PM tonight");
+    screen.getByText(/Based on your time zone/);
+    screen.getByRole("button", { name: "Not in London? Use my location" });
+  });
+
+  it("prefers IP geolocation from the edge function", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    mockTimezone("Europe/London");
+    const fetchMock = mockGeoEndpoint(austin);
+    await renderApp();
+    expect(fetchMock).toHaveBeenCalledWith("/api/geo", expect.anything());
+    screen.getByText(/^In Austin, TX one lights at \d+:\d\d PM tonight$/);
+    screen.getByText(/Based on your internet connection/);
+  });
+});
+
+describe("device location", () => {
   it.each([
-    ["2026-12-06T12:00:00Z", "In your location one lights at 4:26 PM tonight"],
-    ["2026-12-04T12:00:00Z", "Shabbat candles in your location are at 3:35 PM"],
-    ["2026-12-05T12:00:00Z", "Shabbat ends in your location at 4:50 PM"],
+    ["2026-12-06T12:00:00Z", "In London one lights at 4:26 PM tonight"],
+    ["2026-12-04T12:00:00Z", "Shabbat candles in London are at 3:35 PM"],
+    ["2026-12-05T12:00:00Z", "Shabbat ends in London at 4:50 PM"],
   ])("on %s shows the lighting time", async (today, text) => {
     setToday(today);
+    mockTimezone("Europe/London");
     const getCurrentPosition = mockGeolocation({ coords: london });
-    render(<MaozTzur />);
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Use your location/ }));
-    });
+    await renderApp();
+    await click(/Use my location/);
 
     screen.getByText(text);
     expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({
@@ -94,16 +171,80 @@ describe("with a location", () => {
     });
   });
 
-  it("explains when permission is denied", async () => {
+  it("is remembered and beats IP on the next visit, until reset", async () => {
     setToday("2026-12-06T12:00:00Z");
-    mockGeolocation({ errorCode: 1 });
-    render(<MaozTzur />);
+    mockTimezone("Europe/London");
+    mockGeolocation({ coords: london });
+    await renderApp();
+    await click(/Use my location/);
+    cleanup();
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Use your location/ }));
+    mockGeoEndpoint(austin);
+    await renderApp();
+    screen.getByText("In London one lights at 4:26 PM tonight");
+    screen.getByText(/Using your device's location/);
+
+    await click(/Reset to automatic/);
+    screen.getByText(/^In Austin, TX one lights/);
+    expect(localStorage.getItem("savedLocation")).toBeNull();
+  });
+
+  it("explains when permission is denied and keeps the automatic location", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    mockTimezone("Europe/London");
+    mockGeolocation({ errorCode: 1 });
+    await renderApp();
+    await click(/Use my location/);
+
+    screen.getByText(/Location is blocked for this site/);
+    screen.getByText(/iPhone/);
+    screen.getByText("In London one lights at about 4:26 PM tonight");
+    screen.getByText(/Tonight one lights 3 candles/);
+  });
+
+  it("migrates the old askedGeo flag, locating silently if already granted", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    localStorage.setItem("askedGeo", "1");
+    mockPermission("granted");
+    const getCurrentPosition = mockGeolocation({ coords: london });
+    await renderApp();
+
+    expect(getCurrentPosition).toHaveBeenCalledOnce();
+    screen.getByText("In London one lights at 4:26 PM tonight");
+    expect(localStorage.getItem("askedGeo")).toBeNull();
+  });
+
+  it("doesn't prompt for the old askedGeo flag if not granted", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    localStorage.setItem("askedGeo", "1");
+    const getCurrentPosition = mockGeolocation({ coords: london });
+    await renderApp();
+
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(localStorage.getItem("askedGeo")).toBeNull();
+  });
+});
+
+describe("choosing a city", () => {
+  it("searches the city list and remembers the choice", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    mockTimezone("Europe/London");
+    await renderApp();
+    await click(/Choose a city/);
+
+    fireEvent.change(screen.getByPlaceholderText("Search for a city"), {
+      target: { value: "jerus" },
+    });
+    await click(/Jerusalem, Israel/);
+
+    screen.getByText(/^In Jerusalem, Israel one lights at \d+:\d\d PM tonight$/);
+    screen.getByText(/Your chosen city/);
+    expect(JSON.parse(localStorage.getItem("savedLocation")!)).toMatchObject({
+      source: "manual",
+      tzid: "Asia/Jerusalem",
     });
 
-    screen.getByText(/Location access wasn't granted/);
-    screen.getByText(/Tonight one lights 3 candles/);
+    await click(/Reset to automatic/);
+    screen.getByText("In London one lights at about 4:26 PM tonight");
   });
 });

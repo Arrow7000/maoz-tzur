@@ -1,6 +1,11 @@
 /**
  * Where the user is, from whichever source provided it. Only used to compute
  * the lighting time: everything else on the page works without a location.
+ *
+ * - manual: picked from the city list (saved)
+ * - browser: the device's (coarse) geolocation (saved)
+ * - ip: Netlify edge geolocation, automatic
+ * - timezone: the browser's time zone mapped to a city, automatic, offline
  */
 export type LocationSource = "browser" | "ip" | "timezone" | "manual";
 
@@ -14,11 +19,16 @@ export interface LocationInfo {
   source: LocationSource;
 }
 
-export type LocationFailure = "denied" | "unavailable";
+export type LocationFailure = "denied" | "unavailable" | "timeout";
 
-export type LocationState =
-  /** No location yet and none being looked up */
+/** The opt-in browser geolocation request, shown alongside the location */
+export type BrowserRequest =
   | { status: "idle" }
-  | { status: "locating"; source: LocationSource }
-  | { status: "located"; location: LocationInfo }
-  | { status: "failed"; source: LocationSource; reason: LocationFailure };
+  | { status: "locating" }
+  | { status: "failed"; reason: LocationFailure };
+
+export interface LocationState {
+  /** The best location we have, or null if none (yet) */
+  location: LocationInfo | null;
+  browser: BrowserRequest;
+}
