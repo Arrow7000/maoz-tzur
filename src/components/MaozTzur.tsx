@@ -15,6 +15,7 @@ import { installConsoleGreeting } from "../fun/consoleGreeting";
 import { Toast, useToast } from "../fun/Toast";
 import { useFinale } from "../fun/useFinale";
 import { useDiscoMode } from "../fun/useDiscoMode";
+import { useHebrewVoice } from "../fun/speech";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 const savedNusachKey = "savedNusach";
@@ -89,6 +90,7 @@ export function MaozTzur({ sections = content }: Props) {
   const location = useLocation();
   const reducedMotion = usePrefersReducedMotion();
   const [toast, showToast] = useToast();
+  const hebrewVoice = useHebrewVoice();
   const onAllLit = useFinale(chanukahInfo, today, showToast, reducedMotion);
   const { disco, onShamashTap } = useDiscoMode(() =>
     showToast({ text: "Disco chanukiah! 🪩", detail: "For one minute only" })
@@ -120,6 +122,7 @@ export function MaozTzur({ sections = content }: Props) {
             nusach={nusach}
             languages={shownLanguages}
             firstNightPassed={firstNightPassed}
+            voice={hebrewVoice}
           />
         ))}
         <Footer showToast={showToast} />

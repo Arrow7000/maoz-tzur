@@ -66,3 +66,41 @@
         padding-right: 50px;
     }
 }
+/* Read-aloud button, at the end of the first line of each Hebrew paragraph */
+.SpeakButton {
+    float: left;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 1em 0 0 -6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-size: inherit;
+    color: #ddddc8;
+    background: none;
+    opacity: .4;
+    cursor: pointer;
+    transition: opacity .2s, background-color .2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.SpeakButton:hover,
+.SpeakButton:focus-visible,
+.SpeakButton--speaking {
+    opacity: 1;
+}
+
+.SpeakButton--speaking {
+    background-color: rgba(221, 221, 200, .15);
+}
+
+.SpeakButton:focus {
+    outline: 0;
+}
+
+.SpeakButton:focus-visible {
+    outline: 2px solid #ddddc8;
+}
