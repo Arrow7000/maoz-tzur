@@ -11,6 +11,7 @@ import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useToday } from "../hooks/useToday";
 import { useLocation } from "../location/useLocation";
 import { getChanukahInfo } from "../chanukah";
+import { installConsoleGreeting } from "../fun/consoleGreeting";
 
 const savedNusachKey = "savedNusach";
 
@@ -84,9 +85,7 @@ export function MaozTzur({ sections = content }: Props) {
   const location = useLocation();
 
   useEffect(() => {
-    console.log(
-      "Hi there fellow developer 👋\nCheck out my other projects at https://github.com/Arrow7000"
-    );
+    installConsoleGreeting();
   }, []);
 
   return (
