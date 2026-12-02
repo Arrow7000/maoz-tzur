@@ -21,11 +21,11 @@
 ## Ideas & Feature Requests
 
 ### Menorah visuals & animation
-- [ ] When the user has the **Chabad** nusach selected, swap the menorah SVG to one with straight branches instead of the curved ones 🙃 (the classic "Rambam-style" straight-line chanukiah) — `src/components/Menorah.tsx`
-- [ ] Make the menorah look slightly 3D and a bit more ornate (shadows, metal gradient, engraved base)
-- [ ] Let the user tilt/rotate the menorah slightly by dragging with a finger (like peeking around a hologram) — constrained tilt, not full 3D
-- [ ] When candles light up, **animate them igniting in halachic order**: shamash first, then the newest candle (leftmost) → moving rightwards. i.e. "leftmost candle first, moving towards the right"
-- [ ] Make lit candle flames gently flicker / waver so they look like real flames
+- [x] When the user has the **Chabad** nusach selected, swap the menorah SVG to one with straight branches instead of the curved ones 🙃 (the classic "Rambam-style" straight-line chanukiah) — `src/components/Menorah.tsx` (Dec 2026)
+- [x] Make the menorah look slightly 3D and a bit more ornate (shadows, metal gradient, engraved base) (Dec 2026: brass gradients, shaded branches, cups, candles, stepped engraved base; unlit candles have no flame)
+- [x] Let the user tilt/rotate the menorah slightly by dragging with a finger (like peeking around a hologram) — constrained tilt, not full 3D (Dec 2026: ±15°, springs back, vertical swipes still scroll, off under reduced motion)
+- [x] When candles light up, **animate them igniting in halachic order**: shamash first, then the newest candle (leftmost) → moving rightwards. i.e. "leftmost candle first, moving towards the right" (Dec 2026: on load and when the night changes; all lit at once under reduced motion)
+- [x] Make lit candle flames gently flicker / waver so they look like real flames (Dec 2026: with a soft glow; still under reduced motion)
 - [x] Grey out the *shehecheyanu* blessing (and its title) on nights 2–8, since it's only said on the first night (Dec 2026: dimmed on nights 2–8 and the 8th day; normal before Chanukah and on night 1)
 
 ### Location / timing reliability
