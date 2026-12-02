@@ -23,13 +23,16 @@
 - [ ] Grey out the *shehecheyanu* blessing (and its title) on nights 2–8, since it's only said on the first night
 
 ### Location / timing reliability
-- [ ] **Investigated (Sep 2026):** the app already sends raw coords to Hebcal (`geo=pos&latitude=…&longitude=…` in `CandleCountHelpers.ts`), so there's no separate *timing* call to Google. The only Google Maps call is **reverse geocoding** to get a pretty city name for "In {city} one lights…". Testing Hebcal `geo=pos`: its `location.city` just echoes the coords ("40°42′N 74°0′W…"), it does **not** reverse-geocode. So options:
-    - [ ] Drop the city name entirely (show time + coords) and delete the Google Maps call → then rotate/revoke the leaked key
+- [x] **Investigated (Sep 2026):** the app already sends raw coords to Hebcal (`geo=pos&latitude=…&longitude=…` in `CandleCountHelpers.ts`), so there's no separate *timing* call to Google. The only Google Maps call is **reverse geocoding** to get a pretty city name for "In {city} one lights…". Testing Hebcal `geo=pos`: its `location.city` just echoes the coords ("40°42′N 74°0′W…"), it does **not** reverse-geocode. So options:
+    - [x] Drop the city name entirely and delete the Google Maps call (Dec 2026: times are now computed locally with `@hebcal/core`, no Hebcal/Google network calls; `LocationInfo.label` is ready for a city name from a future source)
     - [ ] Or swap Google for a keyless reverse-geocoder (e.g. OpenStreetMap Nominatim) with caching
     - [ ] Or check if Hebcal's newer API (v2 / `geo=city` endpoints) can return a city from coords, so we keep the nice UX with one fewer vendor
-    - ⚠️ The Google Maps API key is currently hard-coded in that file and is visible in git history — rotate/revoke it regardless of which option we pick.
-- [ ] **Bug:** granting only **coarse location** (Android) breaks things. Investigate why (likely high-accuracy assumption, timeout, or `PositionUnavailable` with low accuracy) and handle coarse location just as well as precise
+    - ⚠️ The key is removed from the code but is still in git history — **revoke it in the Google Cloud console** (user action).
+- [ ] **Bug (likely fixed, Dec 2026, verify on a device):** granting only **coarse location** (Android) breaks things. Geolocation now uses `enableHighAccuracy: false`, `maximumAge` 1h and a 10s timeout, and the candle count no longer depends on location at all. Investigate why (likely high-accuracy assumption, timeout, or `PositionUnavailable` with low accuracy) and handle coarse location just as well as precise
 - [ ] Improve messaging when the user denies/limits location (already shows a message; make it more helpful + mention how to re-enable)
+- [x] Show candle count, lit menorah, countdown and 8th-day message without any location; location only adds the lighting time (Dec 2026)
+- [x] Friday / Motzei Shabbat wording: light before Shabbat candles (with the time) / after Shabbat ends (with the time)
+- [ ] More location sources plugged into `src/location` (Netlify edge IP geolocation, timezone fallback, manual city picker)
 
 ### Selector / UI clarity
 - [ ] Make it far clearer that the floating "Aא" button opens the nusach / language switcher:
@@ -60,7 +63,8 @@
 
 ## Bugs to fix
 
-- [ ] Coarse location on Android breaks the lighting-time lookup (see Ideas above)
-- [ ] Hard-coded Google Maps API key in `src/components/CandleCount/CandleCountHelpers.ts` should be removed & rotated
+- [ ] Coarse location on Android breaks the lighting-time lookup (likely fixed, verify on a device; see Ideas above)
+- [x] Hard-coded Google Maps API key in `src/components/CandleCount/CandleCountHelpers.ts` removed (Dec 2026)
+    - [ ] **User:** revoke/rotate the key in the Google Cloud console, since it's still in git history
 - [ ] The floating nusach button ("Aא") gives no hint what it does (see Ideas above)
-- [ ] `MaozTzur.test.tsx` imports a default export that doesn't exist (file only has a named `MaozTzur` export) — test is currently a no-op/failing
+- [x] `MaozTzur.test.tsx` imports a default export that doesn't exist — fixed; now tests the rendered candle count, Friday/Saturday wording and location flow
