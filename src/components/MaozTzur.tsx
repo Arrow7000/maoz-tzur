@@ -3,7 +3,7 @@ import "./MaozTzur.css";
 import { content, hasLanguage } from "../content";
 import { LanguageToggle, Selector } from "./Selector";
 import { CandleCount } from "./CandleCount/CandleCount";
-import { Menorah, numToDayMap } from "./Menorah";
+import { Menorah } from "./Menorah";
 import Section, { ShownLanguages } from "./Section";
 import Footer from "./Footer";
 import { isNusach } from "../helpers";
@@ -93,11 +93,8 @@ export function MaozTzur({ sections = content }: Props) {
     <section className="MaozTzur">
       <div className="MaozTzur__inner">
         <Menorah
-          day={
-            chanukahInfo.type === "night"
-              ? numToDayMap[chanukahInfo.night] ?? null
-              : null
-          }
+          night={chanukahInfo.type === "night" ? chanukahInfo.night : null}
+          nusach={nusach}
         />
         <CandleCount
           today={today}
