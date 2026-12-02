@@ -46,3 +46,23 @@
 .extra--transliteration {
     font-style: italic;
 }
+
+/* First-night-only text (Shehecheyanu) on later nights: still readable */
+.Subsection {
+    transition: opacity .25s;
+}
+
+.Subsection--dimmed {
+    opacity: 0.4;
+}
+
+@media (min-width: 600px) {
+    .Section {
+        margin-bottom: 120px;
+        font-size: 2.2em;
+    }
+    .text__area {
+        padding-left: 50px;
+        padding-right: 50px;
+    }
+}

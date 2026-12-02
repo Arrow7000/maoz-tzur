@@ -249,6 +249,28 @@ describe("choosing a city", () => {
   });
 });
 
+describe("Shehecheyanu", () => {
+  const shehecheyanu = () =>
+    document.querySelector<HTMLElement>("[data-first-night-only]")!;
+
+  it.each([
+    ["before Chanukah", "2026-12-02T12:00:00Z", false],
+    ["on the first night", "2026-12-04T12:00:00Z", false],
+    ["on the third night", "2026-12-06T12:00:00Z", true],
+    ["on the eighth night", "2026-12-11T12:00:00Z", true],
+    ["on the 8th day", "2026-12-12T12:00:00Z", true],
+  ])("%s is dimmed: %s", async (_, today, dimmed) => {
+    setToday(today);
+    await renderApp();
+    const el = shehecheyanu();
+    expect(el.textContent).toContain(
+      "This blessing is only said on the first night:"
+    );
+    expect(el.hasAttribute("data-dimmed")).toBe(dimmed);
+    expect(el.classList.contains("Subsection--dimmed")).toBe(dimmed);
+  });
+});
+
 describe("selector", () => {
   const opener = () => screen.getByRole("button", { expanded: false });
 

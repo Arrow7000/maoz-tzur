@@ -9,6 +9,8 @@ interface Props {
   nusach: Nusach;
   /** Extra languages to show under each Hebrew paragraph, where available */
   languages?: ShownLanguages;
+  /** Tonight is a later night of Chanukah, so first-night-only texts are dimmed */
+  firstNightPassed?: boolean;
 }
 
 const extraLanguages: { key: ExtraLanguage; lang: string }[] = [
@@ -16,7 +18,7 @@ const extraLanguages: { key: ExtraLanguage; lang: string }[] = [
   { key: "english", lang: "en" },
 ];
 
-function Section({ section, nusach, languages }: Props) {
+function Section({ section, nusach, languages, firstNightPassed }: Props) {
   const { title, subtitle, content } = section;
 
   return (
@@ -28,9 +30,15 @@ function Section({ section, nusach, languages }: Props) {
       <div className="text__area">
         {content.map((item, i) => {
           const variant = textFor(item, nusach);
+          const dimmed = !!item.firstNightOnly && !!firstNightPassed;
 
           return (
-            <div key={i} className="Subsection">
+            <div
+              key={i}
+              className={`Subsection${dimmed ? " Subsection--dimmed" : ""}`}
+              data-first-night-only={item.firstNightOnly ? "" : undefined}
+              data-dimmed={dimmed ? "" : undefined}
+            >
               {item.title ? (
                 <h6 className="title title--text">{item.title}</h6>
               ) : null}

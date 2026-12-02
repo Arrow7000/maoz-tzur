@@ -77,6 +77,10 @@ export function MaozTzur({ sections = content }: Props) {
 
   const today = useToday();
   const chanukahInfo = useMemo(() => getChanukahInfo(today), [today]);
+  // Before Chanukah people read ahead, so only dim once the first night is over
+  const firstNightPassed =
+    chanukahInfo.type === "eighthDay" ||
+    (chanukahInfo.type === "night" && chanukahInfo.night > 1);
   const location = useLocation();
 
   useEffect(() => {
@@ -106,6 +110,7 @@ export function MaozTzur({ sections = content }: Props) {
             section={section}
             nusach={nusach}
             languages={shownLanguages}
+            firstNightPassed={firstNightPassed}
           />
         ))}
         <Footer />
