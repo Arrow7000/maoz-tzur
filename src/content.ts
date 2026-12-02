@@ -3,6 +3,20 @@
  * nusach pointing at the variant it says. To add a transliteration or English
  * translation, give a variant `transliteration` / `english` paragraphs that
  * line up with its `hebrew` ones.
+ *
+ * Transliteration (all original, needs review): Sephardi/Israeli (modern
+ * Hebrew) pronunciation for every nusach, following each variant's vowels.
+ *   - "ch" for both ח and fricative כ (Baruch, melech, Chanukah); "k" for כּ
+ *   - "tz" for צ; "v" for ב without dagesh and for ו
+ *   - kamatz = "a" (except kamatz katan = "o": kodsho, kol)
+ *   - "ei" for tzere + yod (Eloheinu, avoteinu); "ai" for patach + yod
+ *   - final ה written as "h" after a vowel (atah, Chanukah)
+ *   - apostrophe for shva na (b'mitzvotav, kid'shanu) and to keep vowels or
+ *     syllables apart, mostly at an א or ע (ha'olam, la'avoteinu, l'shabe'ach)
+ *   - doubled (dagesh chazak) consonants are written single (nisim, hanerot)
+ *   - "Adonai" for the Name; capitals only to start a sentence and for proper
+ *     nouns (Chanukah, Par'oh, Bavel)
+ * Each variant's English says where it comes from.
  */
 
 /** Builds a subsection, checking that `byNusach` names real variants */
@@ -47,11 +61,25 @@ export const content: ContentSection[] = [
           withShel: {
             hebrew: [
               "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל חֲנֻכָּה׃"
+            ],
+            transliteration: [
+              "Baruch atah Adonai Eloheinu melech ha'olam, asher kid'shanu b'mitzvotav v'tzivanu l'hadlik ner shel Chanukah."
+            ],
+            // English: Sefaria Community Translation (CC0), lightly adapted to this wording
+            english: [
+              "Blessed are You, Lord our God, King of the universe, who has sanctified us with His commandments and commanded us to kindle the light of Chanukah."
             ]
           },
           withoutShel: {
             hebrew: [
               "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר חֲנֻכָּה׃"
+            ],
+            transliteration: [
+              "Baruch atah Adonai Eloheinu melech ha'olam, asher kid'shanu b'mitzvotav v'tzivanu l'hadlik ner Chanukah."
+            ],
+            // English: Sefaria Community Translation (CC0), lightly adapted to this wording
+            english: [
+              "Blessed are You, Lord our God, King of the universe, who has sanctified us with His commandments and commanded us to kindle the Chanukah light."
             ]
           }
         },
@@ -71,6 +99,13 @@ export const content: ContentSection[] = [
           all: {
             hebrew: [
               "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה׃"
+            ],
+            transliteration: [
+              "Baruch atah Adonai Eloheinu melech ha'olam, she'asah nisim la'avoteinu bayamim hahem baz'man hazeh."
+            ],
+            // English: Sefaria Community Translation (CC0), lightly adapted to this wording
+            english: [
+              "Blessed are You, Lord our God, King of the universe, who performed miracles for our ancestors in those days, at this season."
             ]
           }
         }
@@ -82,6 +117,13 @@ export const content: ContentSection[] = [
           all: {
             hebrew: [
               "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה׃"
+            ],
+            transliteration: [
+              "Baruch atah Adonai Eloheinu melech ha'olam, shehecheyanu v'kiy'manu v'higi'anu laz'man hazeh."
+            ],
+            // English: Sefaria Community Translation (CC0)
+            english: [
+              "Blessed are You, Lord our God, King of the universe, who has kept us alive, sustained us, and brought us to this season."
             ]
           }
         }
@@ -98,12 +140,31 @@ export const content: ContentSection[] = [
             hebrew: [
               "הַנֵּרוֹת הַלָּלוּ אָֽנוּ מַדְלִיקִין, עַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת (וְעַל הַתְּשׁוּעוֹת וְעַל הַמִּלְחָמוֹת), שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְמַן הַזֶּה, עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִים.",
               'וְכָל שְמוֹנַת יְמֵי חֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵן, וְאֵין לָנוּ רְשׁוּת לְהִשְׁתַּמֵּשׁ בָּהֵן, אֶלָּא לִרְאוֹתָן בִּלְבָד, כְּדֵי לְהוֹדוֹת וּלְהַלֵל לְשִׁמְךָ הַגָּדוֹל (י"ג: לִשְמֶךָ), עַל נִסֶּיךָ וְעַל נִפְלְאוֹתֶיךָ וְעַל יְשׁוּעָתֶךָ׃'
+            ],
+            transliteration: [
+              "Hanerot halalu anu madlikin, al hanisim v'al hanifla'ot (v'al hat'shu'ot v'al hamilchamot), she'asita la'avoteinu bayamim hahem bazman hazeh, al y'dei kohanecha hak'doshim.",
+              "V'chol sh'monat y'mei Chanukah, hanerot halalu kodesh hen, v'ein lanu r'shut l'hishtamesh bahen, ela lir'otan bilvad, k'dei l'hodot ul'halel l'shimcha hagadol (some say: lishmecha), al nisecha v'al nifl'otecha v'al y'shu'atecha."
+            ],
+            // English: based on Singer 1915 (PD), modernised and expanded to match
+            // this wording; the additions are original. Needs review
+            english: [
+              "We kindle these lights on account of the miracles and the wonders (and the deliverances and the battles) which You performed for our ancestors in those days, at this season, by means of Your holy priests.",
+              "During all the eight days of Chanukah these lights are sacred, and we are not permitted to make any use of them, but only to look at them, in order to give thanks and praise to Your great name (some say: to Your name) for Your miracles, for Your wonders and for Your salvation."
             ]
           },
           sefardi: {
             hebrew: [
               "הַנֵּרוֹת הַלָּלוּ אָנַֽחְנוּ מַדְלִיקִים, עַל הַנִּסִּים וְעַל הָפּוּרְקָן וְעַל הָגְּבוּרוֹת וְעַל הַתְּשׁוּעוֹת וְעַל הַנִּפְלָאוֹת וְעַל הַנֶחָמוֹת, שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְמַן הַזֶּה, עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִים.",
               "וְכָל שְמוֹנַת יְמֵי הָחֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם, וְאֵין לָנוּ רְשׁוּת לְהִשְׁתַּמֵּשׁ בָּהֵם, אֶלָּא לִרְאוֹתָם בִּלְבָד, כְּדֵי לְהוֹדוֹת לִשְמֶךָ, עַל נִסֶּיךָ וְעַל נִפְלְאוֹתֶיךָ וְעַל יְשׁוּעוֹתֶיךָ׃"
+            ],
+            transliteration: [
+              "Hanerot halalu anachnu madlikim, al hanisim v'al hapurkan v'al hag'vurot v'al hat'shu'ot v'al hanifla'ot v'al hanechamot, she'asita la'avoteinu bayamim hahem bazman hazeh, al y'dei kohanecha hak'doshim.",
+              "V'chol sh'monat y'mei haChanukah, hanerot halalu kodesh hem, v'ein lanu r'shut l'hishtamesh bahem, ela lir'otam bilvad, k'dei l'hodot lishmecha, al nisecha v'al nifl'otecha v'al y'shu'otecha."
+            ],
+            // English: Original translation, needs review
+            english: [
+              "We kindle these lights for the miracles, for the redemption, for the mighty deeds, for the deliverances, for the wonders and for the consolations which You performed for our ancestors in those days, at this season, through Your holy priests.",
+              "Throughout the eight days of Chanukah these lights are holy, and we are not permitted to make use of them, but only to look at them, in order to give thanks to Your name for Your miracles, for Your wonders and for Your acts of salvation."
             ]
           },
           // Chabad (Siddur Torah Or / Chabad.org): order teshuot → nissim → niflaot
@@ -111,6 +172,15 @@ export const content: ContentSection[] = [
             hebrew: [
               "הַנֵּרוֹת הַלָּלוּ אָנוּ מַדְלִיקִין, עַל הַתְּשׁוּעוֹת וְעַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת, שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בִּזְמַן הַזֶּה, עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים.",
               "וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם, וְאֵין לָנוּ רְשׁוּת לְהִשׁתַּמֵשׁ בָּהֵן, אֶלָּא לִרְאוֹתָן בִּלְבָד, כְּדֵי לְהוֹדוֹת וּלְהַלֵּל לְשִׁמְךָ הַגָּדוֹל, עַל נִסֶּיךָ וְעַל נִפְלָאוֹתֶיךָ וְעַל יְשׁוּעוֹתֶיךָ."
+            ],
+            transliteration: [
+              "Hanerot halalu anu madlikin, al hat'shu'ot v'al hanisim v'al hanifla'ot, she'asita la'avoteinu bayamim hahem bizman hazeh, al y'dei kohanecha hak'doshim.",
+              "V'chol sh'monat y'mei Chanukah, hanerot halalu kodesh hem, v'ein lanu r'shut l'hishtamesh bahen, ela lir'otan bilvad, k'dei l'hodot ul'halel l'shimcha hagadol, al nisecha v'al nifla'otecha v'al y'shu'otecha."
+            ],
+            // English: Original translation, needs review
+            english: [
+              "We kindle these lights for the deliverances, for the miracles and for the wonders which You performed for our ancestors in those days, at this season, through Your holy priests.",
+              "Throughout the eight days of Chanukah these lights are holy, and we are not permitted to make use of them, but only to look at them, in order to give thanks and praise to Your great name for Your miracles, for Your wonders and for Your acts of salvation."
             ]
           },
           // Edot HaMizrach: compact 36-word form (Ben Ish Chai / Kaf HaChaim / Siddur Edot HaMizrach)
@@ -118,6 +188,15 @@ export const content: ContentSection[] = [
             hebrew: [
               "הַנֵּרוֹת הַלָּלוּ אֲנַחְנוּ מַדְלִיקִין, עַל הַנִּסִּים וְעַל הַתְּשׁוּעוֹת וְעַל הַנִּפְלָאוֹת, שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים.",
               "וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ, וְאֵין לָנוּ רְשׁוּת לְהִשׁתַּמֵשׁ בָּהֵם, אֶלָּא לִרְאוֹתָם בִּלְבָד, כְּדֵי לְהוֹדוֹת לְשִׁמְךָ, עַל נִסֶּיךָ נִפְלָאוֹתֶיךָ וּתְשׁוּעוֹתֶיךָ."
+            ],
+            transliteration: [
+              "Hanerot halalu anachnu madlikin, al hanisim v'al hat'shu'ot v'al hanifla'ot, she'asita la'avoteinu al y'dei kohanecha hak'doshim.",
+              "V'chol sh'monat y'mei Chanukah, hanerot halalu kodesh, v'ein lanu r'shut l'hishtamesh bahem, ela lir'otam bilvad, k'dei l'hodot l'shimcha, al nisecha nifla'otecha ut'shu'otecha."
+            ],
+            // English: Original translation, needs review
+            english: [
+              "We kindle these lights for the miracles, for the deliverances and for the wonders which You performed for our ancestors through Your holy priests.",
+              "Throughout the eight days of Chanukah these lights are holy, and we are not permitted to make use of them, but only to look at them, in order to give thanks to Your name for Your miracles, Your wonders and Your acts of salvation."
             ]
           },
           // Temani (Yemenite, Baladi) per the Maharitz Tiklal
@@ -125,6 +204,15 @@ export const content: ContentSection[] = [
             hebrew: [
               "הַנֵּרוֹת הַלָּלוּ אָנוּ מַדְלִיקִין, עַל הַתְּשׁוּעוֹת וְעַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת, שֶׁעָשִׂיתָ עִם אֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְמַן הַזֶּה, עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים.",
               "וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם, וְאֵין לָנוּ רְשׁוּת לְהִשׁתַּמֵשׁ בָּהֵם, אֶלָּא לִרְאוֹתָן בִּלְבָד, כְּדֵי לְהוֹדוֹת לְשִׁמְךָ, עַל נִפְלָאוֹתֶיךָ וְעַל נִסֶּיךָ וְעַל יְשׁוּעָתֶךָ."
+            ],
+            transliteration: [
+              "Hanerot halalu anu madlikin, al hat'shu'ot v'al hanisim v'al hanifla'ot, she'asita im avoteinu bayamim hahem bazman hazeh, al y'dei kohanecha hak'doshim.",
+              "V'chol sh'monat y'mei Chanukah, hanerot halalu kodesh hem, v'ein lanu r'shut l'hishtamesh bahem, ela lir'otan bilvad, k'dei l'hodot l'shimcha, al nifla'otecha v'al nisecha v'al y'shu'atecha."
+            ],
+            // English: Original translation, needs review
+            english: [
+              "We kindle these lights for the deliverances, for the miracles and for the wonders which You performed with our ancestors in those days, at this season, through Your holy priests.",
+              "Throughout the eight days of Chanukah these lights are holy, and we are not permitted to make use of them, but only to look at them, in order to give thanks to Your name for Your wonders, for Your miracles and for Your salvation."
             ]
           }
         },
@@ -152,6 +240,25 @@ export const content: ContentSection[] = [
               "כְּרוֹת קוֹמַת בְּרוֹשׁ בִּקֵּשׁ, אֲגָגִי בֶּן הַמְּדָתָא וְנִהְיָתָה לוֹ לְפַח וּלְמוֹקֵשׁ, וְגַאֲוָתוֹ נִשְׁבָּתָה רֹאשׁ יְמִינִי נִשֵּׂאתָ, וְאוֹיֵב שְׁמוֹ מָחִיתָ רֹב בָּנָיו וְקִנְיָנָיו עַל הָעֵץ תָּלִיתָ",
               "יְוָנִים נִקְבְּצוּ עָלַי, אֲזַי בִּימֵי חַשְׁמַנִּים וּפָרְצוּ חוֹמוֹת מִגְדָּלַי, וְטִמְּאוּ כָּל הַשְּׁמָנִים וּמִנּוֹתַר קַנְקַנִּים נַעֲשָׂה נֵס לַשּׁוֹשַׁנִּים בְּנֵי בִינָה יְמֵי שְׁמוֹנָה קָבְעוּ שִׁיר וּרְנָנִים",
               "חֲשׂוֹף זְרוֹעַ קָדְשֶׁךָ וְקָרֵב קֵץ הַיְשׁוּעָה נְקֹם נִקְמַת עֲבָדֶיךָ מֵאֻמָּה הָרְשָׁעָה כִּי אָרְכָה הַשָּׁעָה וְאֵין קֵץ לִימֵי הָרָעָה דְּחֵה אַדְמוֹן בְּצֵל צַלְמוֹן הָקֵם לָנוּ רוֹעִים שִׁבְעָה"
+            ],
+            transliteration: [
+              "Ma'oz tzur y'shu'ati, l'cha na'eh l'shabe'ach, tikon beit t'filati, v'sham todah n'zabe'ach. L'et tachin matbe'ach mitzar ham'nabe'ach, az egmor b'shir mizmor chanukat hamizbe'ach.",
+              "Ra'ot sav'ah nafshi, b'yagon kochi kalah, chayai mer'ru v'koshi, b'shi'bud malchut eglah. Uv'yado hag'dolah hotzi et has'gulah, cheil Par'oh v'chol zar'o yar'du k'even bimtzulah.",
+              "D'vir kodsho hevi'ani, v'gam sham lo shakatti, uva noges v'higlani, ki zarim avadti. V'yein ra'al masachti, kim'at she'avarti, ketz Bavel Z'rubavel, l'ketz shiv'im nosha'ti.",
+              "K'rot komat b'rosh bikesh Agagi ben Ham'data, v'nihyatah lo l'fach ul'mokesh, v'ga'avato nishbatah. Rosh Y'mini nisata, v'oyev sh'mo machita, rov banav v'kinyanav al ha'etz talita.",
+              "Y'vanim nikb'tzu alai, azai bimei Chashmanim, ufar'tzu chomot migdalai, v'tim'u kol hash'manim. Uminotar kankanim na'asah nes lashoshanim, b'nei vinah y'mei sh'monah kav'u shir ur'nanim.",
+              "Chasof z'ro'a kodshecha v'karev ketz hay'shu'ah, n'kom nikmat avadecha me'umah har'sha'ah. Ki ar'chah hasha'ah v'ein ketz limei hara'ah, d'cheh Admon b'tzel Tzalmon, hakem lanu ro'im shiv'ah."
+            ],
+            // English: Stanzas 1-5: based on Singer 1915 (PD), modernised and revised to follow
+            // the Hebrew more closely; stanza 6 (not in Singer): original translation.
+            // Needs review
+            english: [
+              "O Fortress, Rock of my salvation, unto You it is fitting to give praise: let my house of prayer be restored, and there I will offer You thanksgiving, when You shall have prepared a slaughter of the blaspheming foe; then I will complete with song and psalm the dedication of the altar.",
+              "My soul was sated with troubles, my strength was spent with sorrow; they embittered my life with hardship under the yoke of Egypt (\"the kingdom of the heifer\"), but with His great hand He brought forth His treasured people, while Pharaoh's host and all his offspring sank like a stone into the deep.",
+              "He brought me to His holy sanctuary, yet there too I found no rest, for the oppressor came and exiled me, because I had served strange gods and had to quaff the wine of bewilderment; I had all but perished, when Babylon came to its end; through Zerubbabel, at the end of seventy years, I was saved.",
+              "The Agagite, son of Hammedatha, sought to cut down the lofty fir tree (Mordecai), but it became a snare and a trap for him, and his arrogance was brought to an end. You raised up the head of the Benjamite, and blotted out the name of the enemy; his many sons and his possessions You hanged upon the gallows.",
+              "The Greeks gathered against me in the days of the Hasmoneans; they broke down the walls of my towers and defiled all the oils; but from the last remaining flask a miracle was wrought for the lilies (Israel), and the people of understanding established eight days for song and joyful praise.",
+              "Bare Your holy arm and bring near the time of salvation; avenge Your servants on the wicked nation. For the hour has grown long, and there is no end to the days of evil; thrust the Red One into the shadow of Tzalmon, and raise up for us the seven shepherds."
             ]
           }
         }

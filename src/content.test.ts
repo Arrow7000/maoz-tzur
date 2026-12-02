@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { content, textFor } from "./content";
+import { content, hasLanguage, textFor } from "./content";
 import { isNusach } from "./helpers";
 import snapshot from "./__fixtures__/hebrewByNusach.snapshot.json";
 
@@ -50,6 +50,35 @@ describe("content", () => {
         }
       }
     }
+  });
+
+  const allVariants = content.flatMap((section) =>
+    section.content.flatMap((sub) =>
+      Object.entries(sub.variants).map(
+        ([id, variant]) => [`${section.title} / ${id}`, variant] as const
+      )
+    )
+  );
+
+  it.each(allVariants)(
+    "%s has transliteration and English lined up with its Hebrew",
+    (_, variant) => {
+      for (const language of ["transliteration", "english"] as const) {
+        const paragraphs = variant[language];
+        expect(paragraphs, language).toBeDefined();
+        expect(paragraphs).toHaveLength(variant.hebrew.length);
+        paragraphs!.forEach((p) => {
+          expect(p.trim()).not.toBe("");
+          // Latin script only: no Hebrew letters or niqqud left in
+          expect(p).not.toMatch(/[\u0590-\u05FF\uFB1D-\uFB4F]/);
+        });
+      }
+    }
+  );
+
+  it("offers transliteration and English", () => {
+    expect(hasLanguage(content, "transliteration")).toBe(true);
+    expect(hasLanguage(content, "english")).toBe(true);
   });
 
   it("marks only Shehecheyanu as first night only", () => {

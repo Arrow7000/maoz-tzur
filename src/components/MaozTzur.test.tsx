@@ -294,16 +294,18 @@ describe("selector", () => {
     expect(localStorage.getItem("savedNusach")).toBe("chabad");
   });
 
-  it("offers no language toggles while no text has them", async () => {
+  it("offers transliteration and English toggles, both off by default", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
-    expect(screen.queryByRole("switch")).toBeNull();
+    const switches = screen.getAllByRole("switch");
+    expect(switches.map((s) => s.textContent)).toEqual(["Transliteration", "English"]);
+    switches.forEach((s) => expect(s.getAttribute("aria-checked")).toBe("false"));
     expect(document.querySelector(".extra")).toBeNull();
   });
 });
 
 describe("transliteration and English", () => {
-  // Placeholder data for tests only: the shipped content has neither yet
+  // Placeholder data for tests only: transliteration but no English
   const sections: ContentSection[] = [
     {
       title: "Test section",

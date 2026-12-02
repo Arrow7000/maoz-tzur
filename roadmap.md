@@ -11,6 +11,12 @@
     - [x] Edot HaMizrach — added (compact 36-word Hanerot form per Ben Ish Chai / Kaf HaChaim)
     - [x] Temani — added (Yemenite Baladi, per the Maharitz Tiklal)
 - [ ] Source all texts in `hanerot.txt` (now a labelled multi-nusach reference) & get a competent Hebrew review
+    - [ ] **Needs a knowledgeable human review** (Dec 2026): every transliteration, and the original English translations below. Each variant's source is in a comment in `src/content.ts`
+    - Transliterations: **all original** (Sephardi/Israeli pronunciation, scheme documented at the top of `src/content.ts`)
+    - English from free sources: the three blessings (Sefaria Community Translation, CC0, lightly adapted to each wording)
+    - English based on Singer 1915 (PD) but reworked, so review as original: Ashkenaz Hanerot Halalu (expanded to match its longer wording) and Maoz Tzur stanzas 1–5
+    - English that is **original**: Hanerot Halalu for Sefardi, Chabad, Edot HaMizrach and Temani; Maoz Tzur stanza 6 (Chasof)
+    - Hebrew to double-check: `בַּזְמַן` (no dagesh) in most Hanerot variants vs `בַּזְּמַן` in the bracha, and `הָפּוּרְקָן` / `הָגְּבוּרוֹת` / `הָחֲנֻכָּה` (kamatz under the article) in the Sefardi Hanerot
 
 ## Ideas & Feature Requests
 
@@ -43,7 +49,7 @@
 - [ ] Show each nusach in its own script/spelling? (nice-to-have, probably overkill)
 
 ### Misc
-- [ ] Add English transliteration of the Hebrew (per old README). The content model and UI are ready: give a variant in `src/content.ts` `transliteration` / `english` paragraphs and the "Also show" toggles appear
+- [x] Add English transliteration of the Hebrew (per old README) (Dec 2026: every variant has a Sephardi/Israeli transliteration and an English translation, shown with the "Also show" toggles; both need review, see "Source all texts" above)
 - [ ] Credit HebCal (old README todo)
 - [ ] Consider a shareable "tonight's lighting" card (candle count + time + text)
 
