@@ -2,8 +2,8 @@
 
 ## Feature Roadmap (committed / in-progress work)
 
-- [ ] List location of chosen candle lighting time
-- [ ] Allow user to change location of candle lighting time
+- [x] List location of chosen candle lighting time (Dec 2026: every time says where it's for, e.g. "In Austin, TX…", plus which source it came from)
+- [x] Allow user to change location of candle lighting time (Dec 2026: "Use my location", a searchable city picker, and "Reset to automatic"; choices are saved)
 - [x] Add nusach Sefardi / Edut HaMizrach / Chabad / Temani content & keep the selector
     - [x] Ashkenaz (existing)
     - [x] Sefaradi (existing)
@@ -28,11 +28,12 @@
     - [ ] Or swap Google for a keyless reverse-geocoder (e.g. OpenStreetMap Nominatim) with caching
     - [ ] Or check if Hebcal's newer API (v2 / `geo=city` endpoints) can return a city from coords, so we keep the nice UX with one fewer vendor
     - ⚠️ The key is removed from the code but is still in git history — **revoke it in the Google Cloud console** (user action).
-- [ ] **Bug (likely fixed, Dec 2026, verify on a device):** granting only **coarse location** (Android) breaks things. Geolocation now uses `enableHighAccuracy: false`, `maximumAge` 1h and a 10s timeout, and the candle count no longer depends on location at all. Investigate why (likely high-accuracy assumption, timeout, or `PositionUnavailable` with low accuracy) and handle coarse location just as well as precise
-- [ ] Improve messaging when the user denies/limits location (already shows a message; make it more helpful + mention how to re-enable)
+- [x] **Bug (Dec 2026, still worth a check on a real Android device):** granting only **coarse location** (Android) breaks things. Device location is now an opt-in refinement on top of an automatic IP/time-zone location, so a coarse or failed fix can't leave the page without a time. Geolocation now uses `enableHighAccuracy: false`, `maximumAge` 1h and a 10s timeout, and the candle count no longer depends on location at all. Investigate why (likely high-accuracy assumption, timeout, or `PositionUnavailable` with low accuracy) and handle coarse location just as well as precise
+- [x] Improve messaging when the user denies/limits location (Dec 2026: says how to re-enable on iPhone Safari and Android Chrome, and keeps showing the automatic location)
 - [x] Show candle count, lit menorah, countdown and 8th-day message without any location; location only adds the lighting time (Dec 2026)
 - [x] Friday / Motzei Shabbat wording: light before Shabbat candles (with the time) / after Shabbat ends (with the time)
-- [ ] More location sources plugged into `src/location` (Netlify edge IP geolocation, timezone fallback, manual city picker)
+- [x] More location sources plugged into `src/location` (Dec 2026): saved choice (manual/device) → Netlify edge IP geolocation (`/api/geo`) → time zone (tzdata coords, marked approximate). Failures go to Sentry as breadcrumbs + one info message per kind per page load, no coordinates
+    - [ ] **User:** after deploying, check `https://maoztzur.com/api/geo` returns your city as JSON and the page shows "Based on your internet connection"
 
 ### Selector / UI clarity
 - [ ] Make it far clearer that the floating "Aא" button opens the nusach / language switcher:
@@ -63,7 +64,7 @@
 
 ## Bugs to fix
 
-- [ ] Coarse location on Android breaks the lighting-time lookup (likely fixed, verify on a device; see Ideas above)
+- [x] Coarse location on Android breaks the lighting-time lookup (fixed by the location layer; verify on a device; see Ideas above)
 - [x] Hard-coded Google Maps API key in `src/components/CandleCount/CandleCountHelpers.ts` removed (Dec 2026)
     - [ ] **User:** revoke/rotate the key in the Google Cloud console, since it's still in git history
 - [ ] The floating nusach button ("Aא") gives no hint what it does (see Ideas above)
