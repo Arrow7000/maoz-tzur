@@ -1,13 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "./MaozTzur.css";
 import { content } from "../content";
 import { Selector } from "./Selector";
-import { CandleCount, useGetCandleCount } from "./CandleCount/CandleCount";
+import { CandleCount } from "./CandleCount/CandleCount";
 import { Menorah, numToDayMap } from "./Menorah";
 import Section from "./Section";
 import Footer from "./Footer";
 import { isNusach } from "../helpers";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useToday } from "../hooks/useToday";
+import { useLocation } from "../location/useLocation";
+import { getChanukahInfo } from "../chanukah";
 
 const savedNusachKey = "savedNusach";
 
@@ -36,7 +39,9 @@ export function MaozTzur() {
     { label: "Temani", value: "temani" },
   ];
 
-  const [state, askLocationPermission] = useGetCandleCount();
+  const today = useToday();
+  const chanukahInfo = useMemo(() => getChanukahInfo(today), [today]);
+  const location = useLocation();
 
   useEffect(() => {
     console.log(
@@ -49,14 +54,16 @@ export function MaozTzur() {
       <div className="MaozTzur__inner">
         <Menorah
           day={
-            state.label === "ChanukahReqComplete"
-              ? numToDayMap[state.candleCount] ?? null
+            chanukahInfo.type === "night"
+              ? numToDayMap[chanukahInfo.night] ?? null
               : null
           }
         />
         <CandleCount
-          state={state}
-          askLocationPermission={askLocationPermission}
+          today={today}
+          info={chanukahInfo}
+          location={location.state}
+          requestLocation={location.requestBrowserLocation}
         />
         {content.map((section) => (
           <Section key={section.title} section={section} nusach={nusach} />
