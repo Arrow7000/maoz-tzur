@@ -56,7 +56,7 @@
 ## Fun ideas & easter eggs 👀
 
 - [ ] **Interactive lighting tutorial:** tap the shamash to "light" it, it then prompts you through the real ceremony — reciting each bracha as you go, then lighting candles left→right. Great for first-timers.
-- [ ] **Spin-the-dreidel mini game:** a tiny dreidel you tap to spin; lands on נ/ג/ה/ש with a playful toast ("Gimmel — take all the gelt!").
+- [x] **Spin-the-dreidel mini game:** a tiny dreidel you tap to spin; lands on נ/ג/ה/ש with a playful toast ("Gimmel — take all the gelt!"). (Dec 2026: above the footer credits, lazy-loaded; פ instead of ש on Israel time; the result is announced in a live region)
 - [ ] **Latke vs sufganiyah poll:** hidden counter/emoji wars at the bottom of the page; every Chanukah visit votes.
 - [x] **8th-night finale:** confetti + a little "חג שמח!" burst when you've lit all 8 candles (only on the real 8th night, naturally). (Dec 2026: gold/blue sparkles from a lazy-loaded canvas + a toast after the lighting animation, once per device per Chanukah; toast only under reduced motion)
 - [x] **Konami code easter egg** (↑↑↓↓←→←→BA) — switches the menorah to a hidden disco/neon chanukiah for a minute. (Dec 2026: neon glow cycling through colours for 60s; on touch screens tap the shamash 7 times quickly; holds still under reduced motion)

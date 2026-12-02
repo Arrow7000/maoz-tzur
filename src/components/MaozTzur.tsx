@@ -122,7 +122,7 @@ export function MaozTzur({ sections = content }: Props) {
             firstNightPassed={firstNightPassed}
           />
         ))}
-        <Footer />
+        <Footer showToast={showToast} />
       </div>
       <Selector
         selectedNusach={nusach}

@@ -1,9 +1,18 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import "./Footer.css";
+import type { ShowToast } from "../fun/Toast";
 
-function Footer() {
+// Way down the page, so it can come later
+const Dreidel = lazy(() => import("../fun/Dreidel"));
+
+function Footer({ showToast }: { showToast?: ShowToast }) {
   return (
     <section className="Footer" id="footer">
+      {showToast && (
+        <Suspense fallback={null}>
+          <Dreidel showToast={showToast} />
+        </Suspense>
+      )}
       <p className="credits">
         Made with ❤ by{" "}
         <a href="https://adler.dev" target="_blank">

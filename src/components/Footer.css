@@ -1,5 +1,7 @@
 .Footer {
     text-align: center;
+    /* Room so the dreidel's toast doesn't cover it at the bottom of the page */
+    padding-bottom: 110px;
 }
 
 .credits,
