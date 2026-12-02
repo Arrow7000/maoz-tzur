@@ -12,6 +12,9 @@ import { useToday } from "../hooks/useToday";
 import { useLocation } from "../location/useLocation";
 import { getChanukahInfo } from "../chanukah";
 import { installConsoleGreeting } from "../fun/consoleGreeting";
+import { Toast, useToast } from "../fun/Toast";
+import { useFinale } from "../fun/useFinale";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 const savedNusachKey = "savedNusach";
 
@@ -83,6 +86,9 @@ export function MaozTzur({ sections = content }: Props) {
     chanukahInfo.type === "eighthDay" ||
     (chanukahInfo.type === "night" && chanukahInfo.night > 1);
   const location = useLocation();
+  const reducedMotion = usePrefersReducedMotion();
+  const [toast, showToast] = useToast();
+  const onAllLit = useFinale(chanukahInfo, today, showToast, reducedMotion);
 
   useEffect(() => {
     installConsoleGreeting();
@@ -94,6 +100,7 @@ export function MaozTzur({ sections = content }: Props) {
         <Menorah
           night={chanukahInfo.type === "night" ? chanukahInfo.night : null}
           nusach={nusach}
+          onAllLit={onAllLit}
         />
         <CandleCount
           today={today}
@@ -118,6 +125,7 @@ export function MaozTzur({ sections = content }: Props) {
         languageToggles={languageToggles}
         toggleLanguage={toggleLanguage}
       />
+      <Toast toast={toast} />
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from "react";
+import React, { FC, useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useTilt } from "../hooks/useTilt";
@@ -420,13 +420,33 @@ interface MenorahProps {
   /** Tonight's night of Chanukah (1–8), or null when no candles are lit */
   night: number | null;
   nusach: Nusach;
+  /**
+   * Called once tonight's lights have all been lit and their flames have
+   * flared up, with where the menorah is on screen
+   */
+  onAllLit?: (rect: DOMRect | undefined) => void;
 }
 
-export const Menorah: FC<MenorahProps> = ({ night, nusach }) => {
+/** How long a flame takes to flare up, after it's lit (see menorah-ignite) */
+const IGNITE_DURATION = 450;
+
+export const Menorah: FC<MenorahProps> = ({ night, nusach, onAllLit }) => {
   const reducedMotion = usePrefersReducedMotion();
   const litCount = useLitCount(night, reducedMotion);
+  const total = lightingOrder(night).length;
   const lit = new Set(lightingOrder(night).slice(0, litCount));
   const tilt = useTilt(!reducedMotion);
+
+  const onAllLitRef = useRef(onAllLit);
+  onAllLitRef.current = onAllLit;
+  useEffect(() => {
+    if (total === 0 || litCount < total) return;
+    const timer = setTimeout(
+      () => onAllLitRef.current?.(tilt.ref.current?.getBoundingClientRect()),
+      reducedMotion ? 0 : IGNITE_DURATION + 150
+    );
+    return () => clearTimeout(timer);
+  }, [litCount, total, reducedMotion]);
 
   return (
     <Stage {...tilt.stageProps}>

@@ -58,7 +58,7 @@
 - [ ] **Interactive lighting tutorial:** tap the shamash to "light" it, it then prompts you through the real ceremony — reciting each bracha as you go, then lighting candles left→right. Great for first-timers.
 - [ ] **Spin-the-dreidel mini game:** a tiny dreidel you tap to spin; lands on נ/ג/ה/ש with a playful toast ("Gimmel — take all the gelt!").
 - [ ] **Latke vs sufganiyah poll:** hidden counter/emoji wars at the bottom of the page; every Chanukah visit votes.
-- [ ] **8th-night finale:** confetti + a little "חג שמח!" burst when you've lit all 8 candles (only on the real 8th night, naturally).
+- [x] **8th-night finale:** confetti + a little "חג שמח!" burst when you've lit all 8 candles (only on the real 8th night, naturally). (Dec 2026: gold/blue sparkles from a lazy-loaded canvas + a toast after the lighting animation, once per device per Chanukah; toast only under reduced motion)
 - [ ] **Konami code easter egg** (↑↑↓↓←→←→BA) — switches the menorah to a hidden disco/neon chanukiah for a minute.
 - [x] **Developer console greeting:** keep the existing "Hi there fellow developer 👋" message, and add a hidden ASCII-art menorah + "חג שמח" printed when the user types `maoz` in the console. (Dec 2026: `maoz` is a getter on `window`, in `src/fun/consoleGreeting.ts`)
 - [ ] **Read the blessings aloud** (Web Speech API TTS): a little speaker button next to each bracha with a decent Hebrew voice. Great accessibility win too.
