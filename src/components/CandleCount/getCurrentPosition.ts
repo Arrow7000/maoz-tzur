@@ -1,5 +1,5 @@
 type GeolocationResult =
-  | { type: "Success"; coordinates: Coordinates }
+  | { type: "Success"; coordinates: GeolocationCoordinates }
   | {
       type: "Fail";
       reason: "PermissionDenied" | "PositionUnavailable" | "Timeout";

@@ -75,7 +75,7 @@ interface MenorahProps {
   day: Day | null;
 }
 
-const MenorahImg = styled.div<MenorahProps>`
+const MenorahImg = styled.div<{ $day: Day | null }>`
   display: block;
   width: 200px;
   margin-right: auto;
@@ -83,14 +83,14 @@ const MenorahImg = styled.div<MenorahProps>`
   padding: 20px 0 0;
   max-width: 100%;
 
-  ${({ day }) =>
-    day &&
+  ${({ $day }) =>
+    $day &&
     css`
       .candle {
         fill: #223;
       }
 
-      .${day} {
+      .${$day} {
         fill: #ff0;
       }
     `}
@@ -108,7 +108,7 @@ const MenorahImg = styled.div<MenorahProps>`
 
 export const Menorah: FC<MenorahProps> = ({ day }) => (
   <MenorahContainer>
-    <MenorahImg day={day}>
+    <MenorahImg $day={day}>
       <MenorahSvg />
     </MenorahImg>
     {false && <canvas className="Menorah__canvas" id="menorah" />}

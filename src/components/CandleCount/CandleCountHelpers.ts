@@ -28,7 +28,7 @@ function getLightingInfoFromHebcalItem(item: HebCalItem): LightingInfo {
 async function getLocationInfo({
   latitude,
   longitude,
-}: Coordinates): Promise<GeocodingResult | null> {
+}: GeolocationCoordinates): Promise<GeocodingResult | null> {
   const apiKey = "AIzaSyBOjCfj4s39EnTIynqE9n8VTG4BxwGxDKI";
   const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`;
 
@@ -49,7 +49,7 @@ async function getLocationInfo({
 
 export async function getTodayChanukahEvent(
   today: Date,
-  coords: Coordinates,
+  coords: GeolocationCoordinates,
   timezone: Timezone
 ): Promise<TonightChanukahData> {
   const { latitude, longitude } = coords;

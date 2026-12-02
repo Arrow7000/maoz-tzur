@@ -1,8 +1,8 @@
-import React from 'react';
-import ReactDOM from 'react-dom';
-import MaozTzur from './MaozTzur';
+import React from "react";
+import { render } from "@testing-library/react";
+import { it } from "vitest";
+import { MaozTzur } from "./MaozTzur";
 
-it('renders without crashing', () => {
-    const div = document.createElement('div');
-    ReactDOM.render(<MaozTzur />, div);
+it("renders without crashing", () => {
+  render(<MaozTzur />);
 });
