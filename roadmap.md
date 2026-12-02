@@ -20,7 +20,7 @@
 - [ ] Let the user tilt/rotate the menorah slightly by dragging with a finger (like peeking around a hologram) — constrained tilt, not full 3D
 - [ ] When candles light up, **animate them igniting in halachic order**: shamash first, then the newest candle (leftmost) → moving rightwards. i.e. "leftmost candle first, moving towards the right"
 - [ ] Make lit candle flames gently flicker / waver so they look like real flames
-- [ ] Grey out the *shehecheyanu* blessing (and its title) on nights 2–8, since it's only said on the first night
+- [x] Grey out the *shehecheyanu* blessing (and its title) on nights 2–8, since it's only said on the first night (Dec 2026: dimmed on nights 2–8 and the 8th day; normal before Chanukah and on night 1)
 
 ### Location / timing reliability
 - [x] **Investigated (Sep 2026):** the app already sends raw coords to Hebcal (`geo=pos&latitude=…&longitude=…` in `CandleCountHelpers.ts`), so there's no separate *timing* call to Google. The only Google Maps call is **reverse geocoding** to get a pretty city name for "In {city} one lights…". Testing Hebcal `geo=pos`: its `location.city` just echoes the coords ("40°42′N 74°0′W…"), it does **not** reverse-geocode. So options:
@@ -36,14 +36,14 @@
     - [ ] **User:** after deploying, check `https://maoztzur.com/api/geo` returns your city as JSON and the page shows "Based on your internet connection"
 
 ### Selector / UI clarity
-- [ ] Make it far clearer that the floating "Aא" button opens the nusach / language switcher:
-    - [ ] Swap the cryptic "Aא" for a clearer affordance (e.g. "Nusach" pill, or a scroll/palette icon + label)
-    - [ ] Give the active nusach a more obvious "selected" treatment and show the current choice next to the opener
+- [x] Make it far clearer that the floating "Aא" button opens the nusach / language switcher:
+    - [x] Swap the cryptic "Aא" for a clearer affordance (Dec 2026: a "Nusach Ashkenaz" pill)
+    - [x] Give the active nusach a more obvious "selected" treatment and show the current choice next to the opener
     - [ ] Possibly auto-open the switcher once on first visit (one-time hint) — see old README idea re: flash on page load
 - [ ] Show each nusach in its own script/spelling? (nice-to-have, probably overkill)
 
 ### Misc
-- [ ] Add English transliteration of the Hebrew (per old README)
+- [ ] Add English transliteration of the Hebrew (per old README). The content model and UI are ready: give a variant in `src/content.ts` `transliteration` / `english` paragraphs and the "Also show" toggles appear
 - [ ] Credit HebCal (old README todo)
 - [ ] Consider a shareable "tonight's lighting" card (candle count + time + text)
 
@@ -67,5 +67,5 @@
 - [x] Coarse location on Android breaks the lighting-time lookup (fixed by the location layer; verify on a device; see Ideas above)
 - [x] Hard-coded Google Maps API key in `src/components/CandleCount/CandleCountHelpers.ts` removed (Dec 2026)
     - [ ] **User:** revoke/rotate the key in the Google Cloud console, since it's still in git history
-- [ ] The floating nusach button ("Aא") gives no hint what it does (see Ideas above)
+- [x] The floating nusach button ("Aא") gives no hint what it does (Dec 2026: now shows "Nusach" and the current choice)
 - [x] `MaozTzur.test.tsx` imports a default export that doesn't exist — fixed; now tests the rendered candle count, Friday/Saturday wording and location flow
