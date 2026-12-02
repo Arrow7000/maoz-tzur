@@ -50,7 +50,7 @@
 
 ### Misc
 - [x] Add English transliteration of the Hebrew (per old README) (Dec 2026: every variant has a Sephardi/Israeli transliteration and an English translation, shown with the "Also show" toggles; both need review, see "Source all texts" above)
-- [ ] Credit HebCal (old README todo)
+- [x] Credit HebCal (old README todo) (Dec 2026: in the footer, with a link to the GitHub repo)
 - [ ] Consider a shareable "tonight's lighting" card (candle count + time + text)
 
 ## Fun ideas & easter eggs 👀
@@ -66,7 +66,7 @@
 - [ ] **Countdown doodle:** in the off-season show 🕎 + 🍩 countdown with fun fact of the day.
 - [ ] **Tap the flame:** candles that "blow out" with a little whoosh if you tap/tilt the phone (maybe only as an explicit toy mode so it never messes up the real "state").
 - [ ] **Sufganiyah/jelly-donut "pong":** over-ambitious, but a tiny one-button game for the 8 days.
-- [ ] **Honour roll / credits easter egg:** typing `latke` reveals a hidden contributor credit + link to the repo octocat (also a reminder to finally add the GitHub link from the old README).
+- [ ] **Honour roll / credits easter egg:** typing `latke` reveals a hidden contributor credit + link to the repo octocat (the footer now links the GitHub repo).
 
 ## Bugs to fix
 
