@@ -14,6 +14,7 @@ import { getChanukahInfo } from "../chanukah";
 import { installConsoleGreeting } from "../fun/consoleGreeting";
 import { Toast, useToast } from "../fun/Toast";
 import { useFinale } from "../fun/useFinale";
+import { useDiscoMode } from "../fun/useDiscoMode";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 const savedNusachKey = "savedNusach";
@@ -89,6 +90,9 @@ export function MaozTzur({ sections = content }: Props) {
   const reducedMotion = usePrefersReducedMotion();
   const [toast, showToast] = useToast();
   const onAllLit = useFinale(chanukahInfo, today, showToast, reducedMotion);
+  const { disco, onShamashTap } = useDiscoMode(() =>
+    showToast({ text: "Disco chanukiah! 🪩", detail: "For one minute only" })
+  );
 
   useEffect(() => {
     installConsoleGreeting();
@@ -101,6 +105,8 @@ export function MaozTzur({ sections = content }: Props) {
           night={chanukahInfo.type === "night" ? chanukahInfo.night : null}
           nusach={nusach}
           onAllLit={onAllLit}
+          disco={disco}
+          onShamashTap={onShamashTap}
         />
         <CandleCount
           today={today}

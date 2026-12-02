@@ -233,9 +233,13 @@ const Tube = ({ d, width }: { d: string; width: number }) => (
 const MenorahSvg = ({
   armStyle,
   lit,
+  disco,
+  onShamashTap,
 }: {
   armStyle: ArmStyle;
   lit: Set<Light>;
+  disco: boolean;
+  onShamashTap?: () => void;
 }) => {
   const shamashTop = ARM_TOP - SHAMASH_RAISE;
   return (
@@ -243,7 +247,7 @@ const MenorahSvg = ({
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 -3 100 103"
       role="img"
-      aria-label={`Menorah with ${lit.size} light${lit.size === 1 ? "" : "s"} lit`}
+      aria-label={`${disco ? "Disco menorah" : "Menorah"} with ${lit.size} light${lit.size === 1 ? "" : "s"} lit`}
       data-arms={armStyle}
     >
       <Defs />
@@ -305,6 +309,19 @@ const MenorahSvg = ({
         lit={lit.has("shamash")}
         seed={0}
       />
+      {/* A generous, invisible tap target for the shamash (an easter egg) */}
+      {onShamashTap && (
+        <rect
+          className="shamash-target"
+          data-testid="shamash"
+          x={CX - 5}
+          y={shamashTop - CANDLE_HEIGHT - 9}
+          width={10}
+          height={CANDLE_HEIGHT + CUP_HEIGHT + 11}
+          fill="transparent"
+          onClick={onShamashTap}
+        />
+      )}
     </svg>
   );
 };
@@ -407,11 +424,42 @@ const TiltBox = styled.div`
     }
   }
 
+  /* Konami code / 7 taps on the shamash: a neon chanukiah cycling colours */
+  &.disco svg {
+    animation: menorah-disco 3s linear infinite;
+  }
+
+  &.disco .flicker {
+    animation-duration: 0.5s;
+  }
+
+  .shamash-target {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @keyframes menorah-disco {
+    from {
+      filter: saturate(3) brightness(1.15) hue-rotate(0deg)
+        drop-shadow(0 0 2px #ff3df5) drop-shadow(0 0 7px #2de2ff);
+    }
+    to {
+      filter: saturate(3) brightness(1.15) hue-rotate(360deg)
+        drop-shadow(0 0 2px #ff3df5) drop-shadow(0 0 7px #2de2ff);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .flame,
     .flicker,
     .glow {
       animation: none;
+    }
+
+    /* Neon, but holding still */
+    &.disco svg {
+      animation: none;
+      filter: saturate(3) brightness(1.15) hue-rotate(250deg)
+        drop-shadow(0 0 2px #ff3df5) drop-shadow(0 0 7px #2de2ff);
     }
   }
 `;
@@ -425,12 +473,22 @@ interface MenorahProps {
    * flared up, with where the menorah is on screen
    */
   onAllLit?: (rect: DOMRect | undefined) => void;
+  /** Neon disco style (an easter egg) */
+  disco?: boolean;
+  /** Called when the shamash is tapped */
+  onShamashTap?: () => void;
 }
 
 /** How long a flame takes to flare up, after it's lit (see menorah-ignite) */
 const IGNITE_DURATION = 450;
 
-export const Menorah: FC<MenorahProps> = ({ night, nusach, onAllLit }) => {
+export const Menorah: FC<MenorahProps> = ({
+  night,
+  nusach,
+  onAllLit,
+  disco = false,
+  onShamashTap,
+}) => {
   const reducedMotion = usePrefersReducedMotion();
   const litCount = useLitCount(night, reducedMotion);
   const total = lightingOrder(night).length;
@@ -450,11 +508,13 @@ export const Menorah: FC<MenorahProps> = ({ night, nusach, onAllLit }) => {
 
   return (
     <Stage {...tilt.stageProps}>
-      <TiltBox ref={tilt.ref}>
+      <TiltBox ref={tilt.ref} className={disco ? "disco" : undefined}>
         {/* Chabad follow the Rambam's drawing, with straight branches */}
         <MenorahSvg
           armStyle={nusach === "chabad" ? "straight" : "curved"}
           lit={lit}
+          disco={disco}
+          onShamashTap={onShamashTap}
         />
       </TiltBox>
     </Stage>
