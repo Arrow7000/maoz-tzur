@@ -1,6 +1,7 @@
 import React, { FC, useEffect, useState } from "react";
 import styled from "styled-components";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import { useTilt } from "../hooks/useTilt";
 
 /**
  * Candle holders are numbered by position, 0 (leftmost) to 7 (rightmost), as
@@ -313,6 +314,11 @@ const Stage = styled.div`
   max-width: 100%;
   margin: 0 auto;
   padding: 16px 0 0;
+  perspective: 500px;
+  /* Horizontal drags tilt the menorah; vertical swipes still scroll */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 
   @media (min-width: 850px) {
     width: 210px;
@@ -320,6 +326,9 @@ const Stage = styled.div`
 `;
 
 const TiltBox = styled.div`
+  transform-style: preserve-3d;
+  will-change: transform;
+
   svg {
     display: block;
     width: 100%;
@@ -417,10 +426,11 @@ export const Menorah: FC<MenorahProps> = ({ night, nusach }) => {
   const reducedMotion = usePrefersReducedMotion();
   const litCount = useLitCount(night, reducedMotion);
   const lit = new Set(lightingOrder(night).slice(0, litCount));
+  const tilt = useTilt(!reducedMotion);
 
   return (
-    <Stage>
-      <TiltBox>
+    <Stage {...tilt.stageProps}>
+      <TiltBox ref={tilt.ref}>
         {/* Chabad follow the Rambam's drawing, with straight branches */}
         <MenorahSvg
           armStyle={nusach === "chabad" ? "straight" : "curved"}
