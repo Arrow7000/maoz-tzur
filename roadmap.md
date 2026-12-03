@@ -14,8 +14,10 @@
     - [ ] **Needs a knowledgeable human review** (Dec 2026): every transliteration, and the original English translations below. Each variant's source is in a comment in `src/content.ts`
     - Transliterations: **all original** (Sephardi/Israeli pronunciation, scheme documented at the top of `src/content.ts`)
     - English from free sources: the three blessings (Sefaria Community Translation, CC0, lightly adapted to each wording)
-    - English based on Singer 1915 (PD) but reworked, so review as original: Ashkenaz Hanerot Halalu (expanded to match its longer wording) and Maoz Tzur stanzas 1–5
-    - English that is **original**: Hanerot Halalu for Sefardi, Chabad, Edot HaMizrach and Temani; Maoz Tzur stanza 6 (Chasof)
+    - English based on Singer 1915 (PD) but reworked, so review as original: Ashkenaz Hanerot Halalu (expanded to match its longer wording)
+    - English with an **unverified source**: Maoz Tzur stanzas 1–5. The comment used to say Singer 1915, but it was never actually fetched; check against a real PD source or rewrite
+    - English lightly reworded from the Sefaria Community Translation (CC0): Maoz Tzur stanza 6 (Chasof)
+    - English that is **original**: Hanerot Halalu for Sefardi, Chabad, Edot HaMizrach and Temani
     - Hebrew to double-check: `בַּזְמַן` (no dagesh) in most Hanerot variants vs `בַּזְּמַן` in the bracha, and `הָפּוּרְקָן` / `הָגְּבוּרוֹת` / `הָחֲנֻכָּה` (kamatz under the article) in the Sefardi Hanerot
 
 ## Ideas & Feature Requests
