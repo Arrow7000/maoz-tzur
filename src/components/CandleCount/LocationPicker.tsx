@@ -1,61 +1,22 @@
-import React, { FC, useId, useMemo, useState } from "react";
-import styled from "styled-components";
-import { cityLabel, cityLocation, searchCities } from "../../location/cities";
+import React, { FC, useMemo, useState } from "react";
+import {
+  Autocomplete,
+  Box,
+  Button,
+  InputAdornment,
+  TextField,
+} from "@mui/material";
+import {
+  City,
+  cityLabel,
+  cityLocation,
+  searchCities,
+} from "../../location/cities";
 import type { LocationInfo } from "../../location/types";
-import { LinkButton } from "./Button";
+import { SearchIcon } from "../icons";
 
-const Wrapper = styled.div`
-  width: 100%;
-  max-width: 360px;
-  margin: 0.5em auto 0;
-  text-align: left;
-`;
-
-const Input = styled.input`
-  box-sizing: border-box;
-  width: 100%;
-  padding: 10px 12px;
-  border: none;
-  border-radius: 10px;
-  background-color: #ddddc8;
-  color: #223;
-  font-family: var(--font-ui);
-  font-size: 1rem; /* 16px+ stops iOS zooming in */
-`;
-
-const Results = styled.ul`
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  border-radius: 10px;
-  overflow: hidden;
-  background-color: #223;
-`;
-
-const Result = styled.button`
-  display: block;
-  width: 100%;
-  padding: 10px 12px;
-  border: none;
-  border-top: 1px solid #334;
-  background: none;
-  color: #ddddc8;
-  font-family: var(--font-ui);
-  font-size: 1rem;
-  text-align: left;
-  cursor: pointer;
-
-  &:hover,
-  &:focus {
-    background-color: #334;
-    outline: none;
-  }
-`;
-
-const Hint = styled.p`
-  margin: 6px 2px;
-  font-size: var(--type-small);
-`;
+const sameCity = (a: City, b: City) =>
+  a.name === b.name && a.country === b.country;
 
 /** Search the built-in city list: no geocoding service, works offline */
 export const LocationPicker: FC<{
@@ -63,46 +24,60 @@ export const LocationPicker: FC<{
   onCancel: VoidFunction;
 }> = ({ onPick, onCancel }) => {
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
   const results = useMemo(() => searchCities(query), [query]);
-  const id = useId();
+  // Nothing to list until something's typed
+  const listShown = open && query.trim() !== "";
 
   return (
-    <Wrapper>
-      <label htmlFor={id} className="visuallyhidden">
-        Search for a city
-      </label>
-      <Input
-        id={id}
-        type="search"
-        placeholder="Search for a city"
-        autoComplete="off"
-        autoFocus
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") onCancel();
-          if (e.key === "Enter" && results[0]) onPick(cityLocation(results[0]));
+    <Box sx={{ maxWidth: 360, mx: "auto", mt: 2, textAlign: "left" }}>
+      <Autocomplete<City>
+        options={results}
+        // searchCities already filtered and ranked them
+        filterOptions={(cities) => cities}
+        getOptionLabel={cityLabel}
+        getOptionKey={(city) => `${city.name}|${city.country}`}
+        isOptionEqualToValue={sameCity}
+        value={null}
+        onChange={(_, city) => city && onPick(cityLocation(city))}
+        inputValue={query}
+        onInputChange={(_, value, reason) => {
+          if (reason !== "reset") setQuery(value);
         }}
+        open={listShown}
+        onOpen={() => setOpen(true)}
+        onClose={() => setOpen(false)}
+        // Enter picks the top match
+        autoHighlight
+        forcePopupIcon={false}
+        noOptionsText="No match. Try the nearest big city."
+        onKeyDown={(e) => {
+          // The first Escape closes the list, the next one the picker
+          if (e.key === "Escape" && !listShown) onCancel();
+        }}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            label="City"
+            placeholder="Search for a city"
+            autoFocus
+            slotProps={{
+              ...params.slotProps,
+              input: {
+                ...params.slotProps.input,
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        )}
       />
-      {results.length > 0 && (
-        <Results aria-label="Cities">
-          {results.map((city) => (
-            <li key={`${city.name}|${city.country}`}>
-              <Result type="button" onClick={() => onPick(cityLocation(city))}>
-                {cityLabel(city)}
-              </Result>
-            </li>
-          ))}
-        </Results>
-      )}
-      <Hint>
-        {query.trim() && results.length === 0
-          ? "No match. Try the nearest big city. "
-          : null}
-        <LinkButton type="button" onClick={onCancel}>
-          Cancel
-        </LinkButton>
-      </Hint>
-    </Wrapper>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1 }}>
+        <Button onClick={onCancel}>Cancel</Button>
+      </Box>
+    </Box>
   );
 };

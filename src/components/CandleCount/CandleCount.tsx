@@ -1,5 +1,5 @@
-import React, { FC, useMemo, useState } from "react";
-import styled from "styled-components";
+import React, { FC, ReactNode, useMemo, useState } from "react";
+import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 import {
   ChanukahInfo,
   formatTime,
@@ -13,15 +13,65 @@ import type {
   LocationSource,
 } from "../../location/types";
 import type { UseLocation } from "../../location/useLocation";
-import { GrantLocationButton, GoToMyZmanimButton, LinkButton } from "./Button";
+import { MyLocationIcon, OpenInNewIcon, SearchIcon } from "../icons";
 import { LocationPicker } from "./LocationPicker";
 
-const Text = styled.h3`
-  margin: 0.5em 0;
-  font-size: var(--type-lead);
-  font-weight: 600;
-  line-height: 1.4;
-`;
+/** One of the main lines: the candle count, when to light, the time */
+const Text: FC<{ children: ReactNode }> = ({ children }) => (
+  <Typography variant="h3" sx={{ my: 1 }}>
+    {children}
+  </Typography>
+);
+
+/** A smaller line of explanation */
+const Note: FC<{ children: ReactNode; role?: string; emphasis?: boolean }> = ({
+  children,
+  role,
+  emphasis,
+}) => (
+  <Typography
+    variant="body2"
+    role={role}
+    sx={{
+      mx: "auto",
+      mt: 1,
+      maxWidth: "34em",
+      color: emphasis ? "text.primary" : "text.secondary",
+    }}
+  >
+    {children}
+  </Typography>
+);
+
+/** The lighting time and where it's for, on a tonal card */
+const LocationCard: FC<{ children: ReactNode }> = ({ children }) => (
+  <Paper
+    sx={{ maxWidth: 480, mx: "auto", mt: 2, p: 2.5, "& > :first-child": { mt: 0 } }}
+  >
+    {children}
+  </Paper>
+);
+
+/** A row of buttons that wraps on narrow screens */
+const Actions: FC<{ children: ReactNode; fill?: boolean }> = ({
+  children,
+  fill,
+}) => (
+  <Stack
+    direction="row"
+    useFlexGap
+    sx={{
+      flexWrap: "wrap",
+      justifyContent: "center",
+      gap: fill ? 1 : 0.5,
+      mt: 2,
+      // Primary choices share the width (stacked on a phone)
+      "& > *": fill ? { flex: "1 1 12em" } : undefined,
+    }}
+  >
+    {children}
+  </Stack>
+);
 
 interface CandleCountProps {
   today: Date;
@@ -30,7 +80,13 @@ interface CandleCountProps {
 }
 
 /** Everything here except the lighting time works without a location */
-export const CandleCount: FC<CandleCountProps> = ({ today, info, location }) => {
+export const CandleCount: FC<CandleCountProps> = (props) => (
+  <Box sx={{ px: 2, mb: 6 }}>
+    <CandleCountLines {...props} />
+  </Box>
+);
+
+const CandleCountLines: FC<CandleCountProps> = ({ today, info, location }) => {
   switch (info.type) {
     case "notChanukah":
       return (
@@ -70,15 +126,6 @@ const whenToLight: Record<NightKind, string | null> = {
   saturday: "It's Motzei Shabbat, so light them after Shabbat ends",
 };
 
-const Note = styled.p`
-  margin: 0.25em auto;
-  font-size: var(--type-small);
-  line-height: 1.5;
-  color: var(--mui-palette-text-secondary);
-  max-width: 34em;
-  text-align: center;
-`;
-
 const sourceNote: Record<LocationSource, string> = {
   timezone: "Based on your time zone, so it's approximate.",
   ip: "Based on your internet connection.",
@@ -115,57 +162,57 @@ const LightingTimeInfo: FC<{ today: Date; location: UseLocation }> = ({
 
   if (!location) {
     return (
-      <>
-        <Note>Where are you lighting? We'll show tonight's time.</Note>
-        <div>
-          <GrantLocationButton
+      <LocationCard>
+        <Note emphasis>Where are you lighting? We'll show tonight's time.</Note>
+        <Actions fill>
+          <Button
+            variant="contained"
+            startIcon={<MyLocationIcon />}
             onClick={requestBrowserLocation}
             disabled={browser.status === "locating"}
           >
             Use my location
-          </GrantLocationButton>
-          <GrantLocationButton onClick={() => setPicking(true)}>
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<SearchIcon />}
+            onClick={() => setPicking(true)}
+          >
             Choose a city
-          </GrantLocationButton>
-        </div>
+          </Button>
+        </Actions>
         {browserMessage}
         {picker}
-      </>
+      </LocationCard>
     );
   }
 
   const isSaved = location.source === "manual" || location.source === "browser";
 
   return (
-    <>
+    <LocationCard>
       <LocatedTime today={today} location={location} />
       <Note>{sourceNote[location.source]}</Note>
-      <Note>
+      <Actions>
         {location.source !== "browser" && browser.status !== "locating" && (
-          <>
-            <LinkButton type="button" onClick={requestBrowserLocation}>
-              {location.label
-                ? `Not in ${shortPlace(location.label)}? Use my location`
-                : "Use my location"}
-            </LinkButton>
-            {" · "}
-          </>
+          <Button startIcon={<MyLocationIcon />} onClick={requestBrowserLocation}>
+            {location.label
+              ? `Not in ${shortPlace(location.label)}? Use my location`
+              : "Use my location"}
+          </Button>
         )}
-        <LinkButton type="button" onClick={() => setPicking((open) => !open)}>
+        <Button
+          startIcon={<SearchIcon />}
+          onClick={() => setPicking((open) => !open)}
+          aria-expanded={picking}
+        >
           Choose a city
-        </LinkButton>
-        {isSaved && (
-          <>
-            {" · "}
-            <LinkButton type="button" onClick={resetLocation}>
-              Reset to automatic
-            </LinkButton>
-          </>
-        )}
-      </Note>
+        </Button>
+        {isSaved && <Button onClick={resetLocation}>Reset to automatic</Button>}
+      </Actions>
       {browserMessage}
       {picker}
-    </>
+    </LocationCard>
   );
 };
 
@@ -176,7 +223,7 @@ const BrowserFailure: FC<{
   const keeping = fallback?.label ? ` We'll keep showing ${fallback.label}.` : "";
   if (reason === "denied") {
     return (
-      <Note role="alert">
+      <Note role="alert" emphasis>
         Location is blocked for this site.{keeping} To allow it: on iPhone, go
         to Settings › Privacy & Security › Location Services › Safari Websites;
         on Android Chrome, tap the icon left of the address bar › Permissions ›
@@ -185,7 +232,7 @@ const BrowserFailure: FC<{
     );
   }
   return (
-    <Note role="alert">
+    <Note role="alert" emphasis>
       {reason === "timeout"
         ? "Finding your location took too long."
         : "Couldn't get your location just now."}
@@ -234,9 +281,14 @@ const LocatedTime: FC<{ today: Date; location: LocationInfo }> = ({
             method="POST"
             action={`https://www.myzmanim.com/search.aspx?q=${location.latitude}%2c${location.longitude}`}
           >
-            <GoToMyZmanimButton type="submit">
-              See all Shabbat times on MyZmanim ↗
-            </GoToMyZmanimButton>
+            <Button
+              type="submit"
+              variant="outlined"
+              endIcon={<OpenInNewIcon />}
+              sx={{ mt: 1 }}
+            >
+              See all Shabbat times on MyZmanim
+            </Button>
           </form>
         </>
       );

@@ -251,7 +251,9 @@ describe("choosing a city", () => {
     fireEvent.change(screen.getByPlaceholderText("Search for a city"), {
       target: { value: "jerus" },
     });
-    await click(/Jerusalem, Israel/);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("option", { name: /Jerusalem, Israel/ }));
+    });
 
     screen.getByText(/^In Jerusalem, Israel one lights at \d+:\d\d PM tonight$/);
     screen.getByText(/Your chosen city/);
@@ -262,6 +264,29 @@ describe("choosing a city", () => {
 
     await click(/Reset to automatic/);
     screen.getByText("In London one lights at about 4:26 PM tonight");
+  });
+
+  it("says when nothing matches, and Escape closes the list then the picker", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    mockTimezone("Europe/London");
+    await renderApp();
+    await click(/Choose a city/);
+    const input = screen.getByRole("combobox", { name: "City" });
+    expect(document.activeElement).toBe(input);
+
+    fireEvent.change(input, { target: { value: "xyzzy" } });
+    screen.getByText("No match. Try the nearest big city.");
+
+    await act(async () => {
+      fireEvent.keyDown(input, { key: "Escape" });
+    });
+    expect(screen.queryByText("No match. Try the nearest big city.")).toBeNull();
+    screen.getByRole("combobox", { name: "City" });
+
+    await act(async () => {
+      fireEvent.keyDown(input, { key: "Escape" });
+    });
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 });
 
