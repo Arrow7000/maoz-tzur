@@ -72,7 +72,7 @@ export function hasLanguage(sections: ContentSection[], language: ExtraLanguage)
 
 export const content: ContentSection[] = [
   {
-    title: "Menorah Lighting Blessings",
+    title: "Menorah lighting blessings",
     subtitle: "One says these blessings before lighting the Menorah",
     content: [
       subsection({

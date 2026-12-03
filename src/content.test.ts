@@ -133,7 +133,7 @@ describe("content", () => {
     );
     const note = "This text hasn't yet been checked against a Yemenite siddur.";
     expect(noted).toEqual([
-      ["Menorah Lighting Blessings 0", "temani", note],
+      ["Menorah lighting blessings 0", "temani", note],
       ["Hanerot Halalu 0", "temani", note],
     ]);
   });
