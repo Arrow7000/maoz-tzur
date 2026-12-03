@@ -1,5 +1,5 @@
 import React, { FC, useEffect, useRef, useState } from "react";
-import styled from "styled-components";
+import styled from "@emotion/styled";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { useTilt } from "../hooks/useTilt";
 
