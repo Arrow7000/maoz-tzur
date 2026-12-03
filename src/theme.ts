@@ -1,32 +1,33 @@
 import { createTheme } from "@mui/material/styles";
 
 /**
- * The site's design tokens: a dark navy page, cream text and brass accents
- * taken from the menorah's gradients (see Menorah.tsx).
+ * The site's design tokens: a printed siddur page held up to a brass menorah.
+ * Midnight page, wax-cream text, brass for the one thing to notice, and
+ * candlelight for tonight's sentence and the menorah's glow. No shadows or
+ * cards: surfaces are tonal (one step, Dusk) and lines are brass hairlines.
  *
  * `cssVariables` puts the palette on :root as `--mui-palette-*`, so plain CSS
  * files can use the same colours, e.g. `var(--mui-palette-primary-main)`.
  */
 
 export const navy = {
-  /** The page */
+  /** Midnight: the page */
   deep: "#000011",
-  /** Panels and text areas */
-  panel: "#222233",
-  /** Hovered or raised surfaces on a panel */
-  raised: "#2e2e44",
+  /** Dusk: the one raised surface (text options, city list, toasts) */
+  panel: "#14152e",
+  /** Hovered rows on Dusk */
+  raised: "#1e2040",
 };
 
+/** Wax: the Hebrew and main text */
 export const cream = "#ddddc8";
 
-/** Secondary text, and the switch's off state (cream at 72%) */
-export const creamMuted = "rgba(221, 221, 200, 0.72)";
-
-/** Borders of outlined buttons, chips and inputs (cream at 38%) */
-export const outline = "rgba(221, 221, 200, 0.38)";
+/** Ash: English, notes and other secondary text (solid, so it never stacks) */
+export const creamMuted = "#9d9c8e";
 
 /** From the menorah's brass gradients */
 export const brass = {
+  /** Candlelight: tonight's sentence and the glow */
   light: "#f0e2b6",
   main: "#c8ac6c",
   dark: "#8f7543",
@@ -34,11 +35,16 @@ export const brass = {
   ink: "#1a1408",
 };
 
+/** Brass hairlines: field outlines, the panel's edge, link underlines */
+export const outline = "rgba(200, 172, 108, 0.32)";
+export const hairline = "rgba(200, 172, 108, 0.2)";
+
+const garamond = '"EB Garamond Variable", "EB Garamond", Garamond, "Iowan Old Style", Georgia, serif';
+
 export const fonts = {
-  /** Buttons, notes, transliteration and other UI */
-  ui: '"Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif',
-  /** Headings and the English translation */
-  serif: '"Frank Ruhl Libre", Georgia, "Times New Roman", serif',
+  /** All the Latin text: the page is set in one book face */
+  ui: garamond,
+  serif: garamond,
   /**
    * The Hebrew liturgy. To go back to Culmus Shofar (public/fonts, declared in
    * global.css), use '"shofar", "david_clm", "Alef", serif'
@@ -47,29 +53,31 @@ export const fonts = {
 };
 
 /**
- * One type scale for the whole site. Titles and liturgy are larger on wider
- * screens (`titleWide`, `liturgyWide`). Also on :root as `--type-*`, e.g.
- * `var(--type-liturgy-wide)`.
+ * One type scale for the whole site (phone, then ≥600px as `*Wide`). EB
+ * Garamond has a small x-height, so it's set a size larger than a sans would
+ * be. Also on :root as `--type-*`, e.g. `var(--type-liturgy-wide)`.
  */
 export const typeScale = {
-  overline: "0.6875rem", // 11px: small uppercase labels
-  caption: "0.8125rem", // 13px: overlines, footnotes
-  small: "0.875rem", // 14px: notes under the candle count
-  body: "1rem", // 16px
-  lead: "1.25rem", // 20px: the candle count lines
-  title: "1.75rem", // 28px: section titles
-  titleWide: "2.5rem", // 40px
+  caption: "0.9375rem", // 15px: notes, footer
+  small: "1rem", // 16px: the panel's samples
+  body: "1.0625rem", // 17px: UI text
+  gloss: "1.125rem", // 18px: transliteration and English under the Hebrew
+  glossWide: "1.25rem", // 20px
+  lead: "1.3125rem", // 21px: the line under tonight's count
+  leadWide: "1.5625rem", // 25px
+  title: "1.875rem", // 30px: section titles
+  titleWide: "2.375rem", // 38px
+  hero: "2.5rem", // 40px: tonight's count
+  heroWide: "3.5rem", // 56px
   liturgy: "1.6rem", // 25.6px: the Hebrew text
   liturgyWide: "2.2rem", // 35.2px
 };
 
-/** M3-style corner radii: chips, cards (the theme's shape), sheets */
-export const radius = { small: 8, large: 24 };
+/** Corner radii by hierarchy: fields, lists, the panel */
+export const radius = { small: 6, medium: 12, large: 20 };
 
 export const theme = createTheme({
   cssVariables: true,
-  // A cream outline ring on every focused control (MUI's opt-in focus ring)
-  focusVisible: { outlineColor: cream },
   palette: {
     mode: "dark",
     primary: {
@@ -80,7 +88,7 @@ export const theme = createTheme({
     },
     secondary: {
       main: cream,
-      contrastText: navy.panel,
+      contrastText: navy.deep,
     },
     background: {
       default: navy.deep,
@@ -91,122 +99,98 @@ export const theme = createTheme({
       secondary: creamMuted,
       disabled: "rgba(221, 221, 200, 0.45)",
     },
-    divider: "rgba(221, 221, 200, 0.16)",
+    divider: hairline,
+    action: {
+      hover: "rgba(200, 172, 108, 0.08)",
+      selected: "rgba(200, 172, 108, 0.14)",
+      focus: "rgba(200, 172, 108, 0.14)",
+    },
   },
   shape: {
-    borderRadius: 12,
+    borderRadius: radius.medium,
   },
   spacing: 8,
   typography: {
     fontFamily: fonts.ui,
     htmlFontSize: 16,
-    h1: { fontFamily: fonts.serif, fontWeight: 500, fontSize: typeScale.titleWide, lineHeight: 1.2 },
-    h2: { fontFamily: fonts.serif, fontWeight: 500, fontSize: typeScale.title, lineHeight: 1.25 },
-    h3: { fontWeight: 600, fontSize: typeScale.lead, lineHeight: 1.4 },
-    subtitle1: { fontSize: typeScale.body, lineHeight: 1.5 },
-    body1: { fontSize: typeScale.body, lineHeight: 1.5 },
-    body2: { fontSize: typeScale.small, lineHeight: 1.5 },
+    fontSize: 15, // MUI's 14px base, scaled up for Garamond
+    h1: { fontWeight: 500, fontSize: typeScale.hero, lineHeight: 1.05 },
+    h2: { fontWeight: 500, fontSize: typeScale.title, lineHeight: 1.2 },
+    h3: { fontWeight: 500, fontSize: typeScale.lead, lineHeight: 1.35 },
+    body1: { fontSize: typeScale.body, lineHeight: 1.45 },
+    body2: { fontSize: typeScale.caption, lineHeight: 1.5 },
     caption: { fontSize: typeScale.caption, lineHeight: 1.5 },
-    overline: {
-      fontSize: typeScale.overline,
-      fontWeight: 600,
-      letterSpacing: "0.08em",
-      lineHeight: 1.6,
-    },
-    button: { textTransform: "none", fontWeight: 600, letterSpacing: "0.01em" },
+    button: { textTransform: "none", fontWeight: 500, letterSpacing: 0, fontSize: typeScale.body },
   },
   components: {
-    // Dark surfaces are tonal (navy steps), not MUI's white elevation overlay
+    // No ripples: hover and focus are quiet brass tints and a candlelight ring
+    MuiButtonBase: {
+      defaultProps: { disableRipple: true, disableTouchRipple: true },
+      styleOverrides: {
+        root: {
+          "&.Mui-focusVisible": {
+            outline: `2px solid ${brass.light}`,
+            outlineOffset: 3,
+          },
+        },
+      },
+    },
     MuiPaper: {
+      defaultProps: { elevation: 0 },
       styleOverrides: { root: { backgroundImage: "none" } },
     },
     MuiButton: {
-      defaultProps: { disableElevation: true },
+      defaultProps: { disableElevation: true, color: "primary" },
       styleOverrides: {
-        root: { borderRadius: 999, minHeight: 40, paddingInline: 20 },
-        text: { paddingInline: 12 },
-        outlined: { borderColor: outline },
-      },
-    },
-    MuiFab: {
-      styleOverrides: {
-        extended: {
-          height: 56,
-          borderRadius: 16,
-          paddingInline: 16,
-          gap: 12,
-        },
-      },
-    },
-    MuiChip: {
-      styleOverrides: {
-        root: { height: 40, borderRadius: radius.small, fontSize: typeScale.small },
-        outlined: { borderColor: outline },
-        label: { paddingInline: 14 },
-      },
-    },
-    // An M3 switch: a 52×32 track; the thumb grows when on
-    MuiSwitch: {
-      styleOverrides: {
-        root: { width: 68, height: 48, padding: 8 },
-        switchBase: {
-          padding: 12,
-          color: creamMuted,
-          "&.Mui-checked": { transform: "translateX(20px)", color: brass.ink },
-          "&.Mui-checked .MuiSwitch-thumb": { width: 24, height: 24, margin: 0 },
-          "&.Mui-checked + .MuiSwitch-track": {
-            opacity: 1,
-            backgroundColor: brass.main,
-            borderColor: brass.main,
-          },
-        },
-        thumb: {
-          width: 16,
-          height: 16,
-          margin: 4,
-          boxShadow: "none",
-          transition: "width 150ms, height 150ms, margin 150ms",
-        },
-        track: {
-          boxSizing: "border-box",
-          borderRadius: 16,
-          opacity: 1,
-          backgroundColor: "transparent",
-          border: `2px solid ${creamMuted}`,
-        },
+        root: { borderRadius: radius.small, minHeight: 44, paddingInline: 12 },
       },
     },
     MuiOutlinedInput: {
-      styleOverrides: { notchedOutline: { borderColor: outline } },
-    },
-    // Raised surfaces: one navy step up from the panels
-    MuiDialog: {
-      styleOverrides: { paper: { backgroundColor: navy.raised, borderRadius: radius.large } },
-    },
-    MuiDrawer: {
-      styleOverrides: { paper: { backgroundColor: navy.raised } },
+      styleOverrides: {
+        root: {
+          borderRadius: radius.small,
+          backgroundColor: navy.panel,
+          "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: brass.dark },
+        },
+        notchedOutline: { borderColor: outline },
+      },
     },
     MuiAutocomplete: {
-      styleOverrides: { paper: { backgroundColor: navy.raised, textAlign: "left" } },
-    },
-    // M3 snackbars are inverse: navy on cream
-    MuiSnackbarContent: {
       styleOverrides: {
-        root: { backgroundColor: cream, color: navy.panel, borderRadius: radius.small },
+        paper: {
+          marginTop: 4,
+          backgroundColor: navy.panel,
+          border: `1px solid ${outline}`,
+          borderRadius: radius.medium,
+          textAlign: "left",
+        },
+        option: { minHeight: 44, fontSize: typeScale.body },
+        noOptions: { fontStyle: "italic", color: creamMuted },
       },
     },
     MuiLink: {
       defaultProps: { color: "inherit", underline: "always" },
       styleOverrides: {
         root: {
-          textUnderlineOffset: 2,
+          textUnderlineOffset: 3,
+          textDecorationThickness: 1,
           textDecorationColor: outline,
           "&:hover": { textDecorationColor: "currentColor" },
+          "&:focus-visible": {
+            outline: `2px solid ${brass.light}`,
+            outlineOffset: 2,
+            borderRadius: 2,
+          },
         },
       },
     },
     MuiCssBaseline: {
       styleOverrides: {
+        body: {
+          fontKerning: "normal",
+          fontVariantLigatures: "common-ligatures",
+          WebkitFontSmoothing: "antialiased",
+        },
         // Dark ink on brass: readable on cream, dimmed and secondary text alike
         "::selection": {
           backgroundColor: brass.main,
@@ -217,6 +201,8 @@ export const theme = createTheme({
           "--font-ui": fonts.ui,
           "--font-serif": fonts.serif,
           "--font-hebrew": fonts.hebrew,
+          "--hairline": hairline,
+          "--outline": outline,
           ...Object.fromEntries(
             Object.entries(typeScale).map(([name, size]) => [
               `--type-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
