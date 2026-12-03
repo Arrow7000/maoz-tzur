@@ -61,10 +61,16 @@ export function Toast({ toast }: { toast: ShownToast | null }) {
           left: { xs: 16, sm: "50%" },
           right: { xs: 16, sm: "auto" },
           justifyContent: "center",
-          bottom: {
-            // Above the 56dp FAB and its 16dp margin
-            xs: "calc(88px + env(safe-area-inset-bottom))",
-            sm: "calc(24px + env(safe-area-inset-bottom))",
+          // M3: a snackbar sits above the FAB. Until the screen is wide enough
+          // that a 560dp snackbar can't reach the FAB's column, stack it 16dp
+          // above the FAB (56dp + its margin); wider, it sits on the FAB's
+          // baseline, centred
+          bottom: "calc(88px + env(safe-area-inset-bottom))",
+          "@media (min-width: 600px)": {
+            bottom: "calc(96px + env(safe-area-inset-bottom))",
+          },
+          "@media (min-width: 840px)": {
+            bottom: "calc(24px + env(safe-area-inset-bottom))",
           },
         }}
       >
