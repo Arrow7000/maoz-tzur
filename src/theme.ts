@@ -33,8 +33,11 @@ export const fonts = {
   ui: '"Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif',
   /** Headings and the English translation */
   serif: '"Frank Ruhl Libre", Georgia, "Times New Roman", serif',
-  /** The Hebrew liturgy */
-  hebrew: '"shofar", "david_clm", "Alef", serif',
+  /**
+   * The Hebrew liturgy. To go back to Culmus Shofar (public/fonts, declared in
+   * global.css), use '"shofar", "david_clm", "Alef", serif'
+   */
+  hebrew: '"Frank Ruhl Libre", "shofar", "david_clm", serif',
 };
 
 /**
