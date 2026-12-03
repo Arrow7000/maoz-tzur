@@ -21,6 +21,18 @@ describe("searchCities", () => {
     expect(names("new y")[0]).toBe("New York, United States");
   });
 
+  it("ranks well-known places above obscure ones", () => {
+    expect(names("new")[0]).toBe("New York, United States");
+    expect(names("new").indexOf("New York, United States")).toBeLessThan(
+      names("new").indexOf("New Salem, United States")
+    );
+    expect(names("lond")[0]).toBe("London, United Kingdom");
+  });
+
+  it("puts an exact name first", () => {
+    expect(names("paris")[0]).toBe("Paris, France");
+  });
+
   it("ignores case and accents", () => {
     expect(names("SAO PAULO")).toContain("Sao Paulo, Brazil");
     expect(names("são")).toContain("Sao Paulo, Brazil");

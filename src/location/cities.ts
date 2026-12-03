@@ -10,6 +10,12 @@ export interface City {
   latitude: number;
   longitude: number;
   tzid: string;
+  /**
+   * How well known the place is, to rank equal matches: 0 for Hebcal's
+   * classic cities (the big Jewish communities), 1 for our extras, 2 for a
+   * time zone's main city, 3 for a regional zone like America/Indiana/Knox
+   */
+  rank?: number;
 }
 
 let regionNames: Intl.DisplayNames | null | undefined;
@@ -52,9 +58,11 @@ export function allCities(): City[] {
     const key = `${normalise(city.name)}|${city.country}`;
     if (!byKey.has(key)) byKey.set(key, city);
   };
-  for (const entry of [...classicCities, ...extraCities]) {
-    const [name, country, lat, lng, tzid] = entry.split("|");
-    add({ name, country, latitude: +lat, longitude: +lng, tzid });
+  for (const [rank, list] of [classicCities, extraCities].entries()) {
+    for (const entry of list) {
+      const [name, country, lat, lng, tzid] = entry.split("|");
+      add({ name, country, latitude: +lat, longitude: +lng, tzid, rank });
+    }
   }
   for (const place of allTimezonePlaces()) {
     add({
@@ -63,6 +71,7 @@ export function allCities(): City[] {
       latitude: place.latitude,
       longitude: place.longitude,
       tzid: place.tzid,
+      rank: place.tzid.split("/").length > 2 ? 3 : 2,
     });
   }
   cache = [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -70,8 +79,10 @@ export function allCities(): City[] {
 }
 
 /**
- * Cities matching a search: names starting with the query first, then any
- * word of the name or country starting with it, then anything containing it.
+ * Cities matching a search: the exact name first, then names starting with
+ * the query, then any word of the name or country starting with it, then
+ * anything containing it. Within each, better-known places come first (see
+ * `rank`), then alphabetical.
  */
 export function searchCities(query: string, limit = 8, cities = allCities()): City[] {
   const q = normalise(query.trim());
@@ -80,17 +91,20 @@ export function searchCities(query: string, limit = 8, cities = allCities()): Ci
   for (const city of cities) {
     const name = normalise(city.name);
     const full = normalise(cityLabel(city));
-    const score = name.startsWith(q)
+    const score = name === q
+      ? -1
+      : name.startsWith(q)
       ? 0
       : full.split(/[\s,()-]+/).some((word) => word.startsWith(q))
         ? 1
         : full.includes(q)
           ? 2
-          : -1;
-    if (score >= 0) scored.push([score, city]);
+          : null;
+    if (score !== null) scored.push([score, city]);
   }
   return scored
-    .sort(([a], [b]) => a - b) // stable, so alphabetical within a score
+    // Stable, so alphabetical within a score and rank
+    .sort(([a, x], [b, y]) => a - b || (x.rank ?? 2) - (y.rank ?? 2))
     .slice(0, limit)
     .map(([, city]) => city);
 }
