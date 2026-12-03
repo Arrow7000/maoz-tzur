@@ -71,14 +71,14 @@ describe("dev date panel", () => {
   it("updates everything live as the date moves", async () => {
     await renderApp();
     screen.getByText("Chanukah starts tomorrow night");
-    expect(chip().textContent).not.toContain("SIM");
+    expect(chip().getAttribute("title")).not.toMatch(/Simulated/);
     await act(async () => fireEvent.click(chip()));
     expect(screen.getByRole("button", { name: "Today" })).toHaveProperty("disabled", true);
 
     await click(/\+1 day/);
     screen.getByText("One candle tonight");
     expect(lead()).toBe("Light it before the Shabbat candles, which are at 3:35 pm in London");
-    expect(chip().textContent).toContain("SIM");
+    expect(chip().getAttribute("title")).toMatch(/Simulated/);
     expect(chip().textContent).toContain("Night 1 · Fri 4 Dec");
     expect(shehecheyanuDimmed()).toBe(false);
     expect(sessionStorage.getItem(SIMULATED_DAY_KEY)).toBe("2026-12-04");
@@ -94,7 +94,7 @@ describe("dev date panel", () => {
 
     await click(/^Today$/);
     screen.getByText("Chanukah starts tomorrow night");
-    expect(chip().textContent).not.toContain("SIM");
+    expect(chip().getAttribute("title")).not.toMatch(/Simulated/);
     expect(sessionStorage.getItem(SIMULATED_DAY_KEY)).toBeNull();
   });
 

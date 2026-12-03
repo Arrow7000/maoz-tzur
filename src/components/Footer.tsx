@@ -27,8 +27,8 @@ function Footer({ showToast, newLanguages = [] }: Props) {
     <Box
       component="section"
       id="footer"
-      // Room so the toasts don't cover it at the bottom of the page
-      sx={{ px: 2, pb: 14 }}
+      // Room so the text options button never covers the last lines
+      sx={{ px: 3, pt: 2, pb: 15 }}
     >
       {showToast && (
         <Suspense fallback={null}>
