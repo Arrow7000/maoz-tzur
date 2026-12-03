@@ -1,5 +1,5 @@
 import React from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MaozTzur } from "./MaozTzur";
 
@@ -515,7 +515,7 @@ describe("8th-night finale", () => {
   });
 
   const finaleToast = () =>
-    screen.queryByText("חג שמח!", { selector: ".Toast__text" });
+    within(screen.getByRole("status")).queryByText("חג שמח!");
 
   it("says חג שמח once the 8th night's candles are lit, on every visit", async () => {
     setToday("2026-12-11T12:00:00Z");

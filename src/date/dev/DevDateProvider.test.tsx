@@ -1,5 +1,5 @@
 import React from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MaozTzur } from "../../components/MaozTzur";
 import { DevDateProvider, SIMULATED_DAY_KEY } from "./DevDateProvider";
@@ -133,7 +133,7 @@ describe("dev date panel", () => {
 
 describe("8th-night finale in dev", () => {
   const finaleToast = () =>
-    screen.queryByText("חג שמח!", { selector: ".Toast__text" });
+    within(screen.getByRole("status")).queryByText("חג שמח!");
 
   /** Lets the menorah light (the shamash last), then the lazy sparkles load */
   const lightUp = async () => {
