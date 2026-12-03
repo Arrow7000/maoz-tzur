@@ -94,4 +94,21 @@ describe("content", () => {
     );
     expect(letters).toContain("שהחינו");
   });
+
+  it("notes that the Temani bracha 1 and Hanerot Halalu are unchecked, and nothing else", () => {
+    const noted = content.flatMap((section) =>
+      section.content.flatMap((sub, i) =>
+        Object.entries(sub.notes ?? {}).map(([nusach, note]) => [
+          `${section.title} ${i}`,
+          nusach,
+          note,
+        ])
+      )
+    );
+    const note = "This text hasn't yet been checked against a Yemenite siddur.";
+    expect(noted).toEqual([
+      ["Menorah Lighting Blessings 0", "temani", note],
+      ["Hanerot Halalu 0", "temani", note],
+    ]);
+  });
 });

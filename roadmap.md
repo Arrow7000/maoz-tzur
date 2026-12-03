@@ -12,6 +12,7 @@
         - [ ] That siddur has `בִּזְּמַן` (bracha 2) and `לִזְּמַן` (Shehecheyanu) where we share `בַּזְּמַן` / `לַזְּמַן` with everyone; decide whether Chabad gets its own variants
     - [x] Edot HaMizrach — added (compact Hanerot form per Ben Ish Chai / Kaf HaChaim). Dec 2026: Hanerot Hebrew now word for word from Sefaria's Siddur Edot HaMizrach (Shaliehsaboo Edition, CC0); brachot checked against it, same words (it spells אֱלֹהֵינוּ / שֶׁהֶחֱיָֽינוּ in full and writes the Name יְהֹוָה)
     - [x] Temani — added (Yemenite Baladi, per the Maharitz Tiklal)
+        - [ ] Dec 2026: bracha 1 and Hanerot Halalu not yet checked against a Yemenite siddur; the site says so under them when Temani is selected (`notes` in `src/content.ts`). Remove the notes once checked
 - [ ] Source all texts in `hanerot.txt` (now a labelled multi-nusach reference) & get a competent Hebrew review
     - [ ] **Needs a knowledgeable human review** (Dec 2026): every transliteration, and the original English translations below. Each variant's source is in a comment in `src/content.ts`
     - Transliterations: **all original** (Sephardi/Israeli pronunciation, scheme documented at the top of `src/content.ts`)

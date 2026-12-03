@@ -31,6 +31,7 @@ function Section({ section, nusach, languages, firstNightPassed }: Props) {
         {content.map((item, i) => {
           const variant = textFor(item, nusach);
           const dimmed = !!item.firstNightOnly && !!firstNightPassed;
+          const note = item.notes?.[nusach];
 
           return (
             <div
@@ -62,6 +63,11 @@ function Section({ section, nusach, languages, firstNightPassed }: Props) {
                   })}
                 </div>
               ))}
+              {note ? (
+                <p className="note" lang="en" dir="ltr">
+                  {note}
+                </p>
+              ) : null}
             </div>
           );
         })}

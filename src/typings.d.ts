@@ -21,6 +21,8 @@ interface TextSubsection {
   variants: Record<string, TextVariant>;
   /** Which variant each nusach says. Omitted when there is one for everyone */
   byNusach?: Record<Nusach, string>;
+  /** A short caveat shown with the text for some nusachim, e.g. not yet checked */
+  notes?: Partial<Record<Nusach, string>>;
 }
 
 interface ContentSection {

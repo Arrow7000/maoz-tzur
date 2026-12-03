@@ -294,6 +294,21 @@ describe("selector", () => {
     expect(localStorage.getItem("savedNusach")).toBe("chabad");
   });
 
+  it("shows the unchecked-text note only for Temani", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    await renderApp();
+    const notes = () => document.querySelectorAll(".note");
+    expect(notes()).toHaveLength(0);
+    await act(async () => {
+      fireEvent.click(opener());
+    });
+    await click(/^Temani$/);
+    expect([...notes()].map((n) => n.textContent)).toEqual([
+      "This text hasn't yet been checked against a Yemenite siddur.",
+      "This text hasn't yet been checked against a Yemenite siddur.",
+    ]);
+  });
+
   it("offers transliteration and English toggles, both off by default", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();

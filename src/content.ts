@@ -19,12 +19,16 @@
  * Each variant's English says where it comes from.
  */
 
+/** Note for the Temani texts we haven't been able to check yet */
+const unverifiedTemani = "This text hasn't yet been checked against a Yemenite siddur.";
+
 /** Builds a subsection, checking that `byNusach` names real variants */
 function subsection<V extends string>(sub: {
   title?: string;
   firstNightOnly?: boolean;
   variants: Record<V, TextVariant>;
   byNusach?: Record<Nusach, V>;
+  notes?: Partial<Record<Nusach, string>>;
 }): TextSubsection {
   return sub;
 }
@@ -94,7 +98,8 @@ export const content: ContentSection[] = [
           edotHamizrach: "withoutShel",
           // Temani (Yemenite, Baladi) keeps "shel" per the Tiklal / Masechet Soferim
           temani: "withShel"
-        }
+        },
+        notes: { temani: unverifiedTemani }
       }),
       subsection({
         variants: {
@@ -227,7 +232,8 @@ export const content: ContentSection[] = [
           chabad: "chabad",
           edotHamizrach: "edotHamizrach",
           temani: "temani"
-        }
+        },
+        notes: { temani: unverifiedTemani }
       })
     ]
   },

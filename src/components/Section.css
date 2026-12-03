@@ -47,6 +47,17 @@
     font-style: italic;
 }
 
+/* A short caveat under a text, e.g. not yet checked for this nusach */
+.note {
+    font-family: "Open Sans", sans-serif;
+    font-size: 0.45em;
+    font-style: italic;
+    line-height: 1.5;
+    text-align: left;
+    color: rgba(221, 221, 200, 0.55);
+    margin: -0.4em 0 1em;
+}
+
 /* First-night-only text (Shehecheyanu) on later nights: still readable */
 .Subsection {
     transition: opacity .25s;
