@@ -400,6 +400,59 @@ describe("transliteration and English", () => {
   });
 });
 
+describe("the note that the extra languages are new", () => {
+  const note = () => document.querySelector(".Footer__textsNote");
+
+  it("isn't shown with only the Hebrew", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    await renderApp();
+    expect(note()).toBeNull();
+  });
+
+  it("names what's shown, at the bottom of the page", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    await renderApp();
+    const toggle = (name: RegExp) =>
+      act(async () => {
+        fireEvent.click(screen.getByRole("switch", { name }));
+      });
+
+    await toggle(/English/);
+    expect(note()?.textContent).toBe(
+      "The translations are new. Spotted a mistake? Let us know"
+    );
+    expect(note()?.closest("#footer")).not.toBeNull();
+
+    await toggle(/Transliteration/);
+    expect(note()?.textContent).toMatch(/^The transliterations and translations are new\./);
+
+    await toggle(/English/);
+    expect(note()?.textContent).toMatch(/^The transliterations are new\./);
+    expect(
+      screen.getByRole("link", { name: "Let us know" }).getAttribute("href")
+    ).toMatch(/^mailto:/);
+
+    await toggle(/Transliteration/);
+    expect(note()).toBeNull();
+  });
+
+  it("isn't shown when no shown text has the chosen language", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    localStorage.setItem("showEnglish", "1");
+    const sections: ContentSection[] = [
+      {
+        title: "Test section",
+        subtitle: "",
+        content: [{ variants: { all: { hebrew: ["אחד"], transliteration: ["echad"] } } }],
+      },
+    ];
+    await act(async () => {
+      render(<MaozTzur sections={sections} />);
+    });
+    expect(note()).toBeNull();
+  });
+});
+
 describe("8th-night finale", () => {
   beforeEach(() => {
     // Reduced motion: everything is lit at once, and no sparkles

@@ -129,13 +129,12 @@ export function MaozTzur({ sections = content }: Props) {
             firstNightPassed={firstNightPassed}
           />
         ))}
-        <p className="MaozTzur__textsNote">
-          The transliterations and translations are new. Spotted a mistake?{" "}
-          <a href="mailto:maoztzur@adler.dev?subject=Maoz%20Tzur%20text%20correction">
-            Let us know
-          </a>
-        </p>
-        <Footer showToast={showToast} />
+        <Footer
+          showToast={showToast}
+          newLanguages={languageToggles
+            .filter(({ on }) => on)
+            .map(({ value }) => value)}
+        />
       </div>
       <Selector
         selectedNusach={nusach}

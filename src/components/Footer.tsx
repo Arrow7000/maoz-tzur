@@ -5,7 +5,18 @@ import type { ShowToast } from "../fun/Toast";
 // Way down the page, so it can come later
 const Dreidel = lazy(() => import("../fun/Dreidel"));
 
-function Footer({ showToast }: { showToast?: ShowToast }) {
+const newLanguageNames: Record<ExtraLanguage, string> = {
+  transliteration: "transliterations",
+  english: "translations",
+};
+
+interface Props {
+  showToast?: ShowToast;
+  /** Shown extra languages whose texts are new, so may still have mistakes */
+  newLanguages?: ExtraLanguage[];
+}
+
+function Footer({ showToast, newLanguages = [] }: Props) {
   return (
     <section className="Footer" id="footer">
       {showToast && (
@@ -37,6 +48,15 @@ function Footer({ showToast }: { showToast?: ShowToast }) {
           Sefaria
         </a>
       </p>
+      {newLanguages.length > 0 && (
+        <p className="Footer__textsNote">
+          The {newLanguages.map((l) => newLanguageNames[l]).join(" and ")} are
+          new. Spotted a mistake?{" "}
+          <a href="mailto:maoztzur@adler.dev?subject=Maoz%20Tzur%20text%20correction">
+            Let us know
+          </a>
+        </p>
+      )}
     </section>
   );
 }

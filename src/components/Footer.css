@@ -35,3 +35,19 @@
         color: #fff;
     }
 }
+
+/* A quiet footnote about the transliterations / translations */
+.Footer__textsNote {
+    max-width: 30em;
+    margin: -1em auto 2em;
+    padding: 0 16px;
+    font-size: var(--type-caption);
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--mui-palette-text-secondary);
+}
+
+.Footer__textsNote a {
+    color: inherit;
+    text-underline-offset: 2px;
+}
