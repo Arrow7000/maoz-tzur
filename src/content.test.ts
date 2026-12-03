@@ -95,6 +95,31 @@ describe("content", () => {
     expect(letters).toContain("שהחינו");
   });
 
+  it("gives Chabad bizman / lizman (chirik) and everyone else bazman / lazman", () => {
+    const [, bracha2, shehecheyanu] = content[0].content;
+    // As stored: bet with dagesh (U+FB31) or lamed, then the vowel, then zayin-dagesh-shva-mem-patach-final nun
+    const zman = "זְּמַן";
+    const [bet, lamed] = ["בּ", "ל"];
+    const [patach, chirik] = ["ַ", "ִ"];
+    for (const nusach of nusachim) {
+      const vowel = nusach === "chabad" ? chirik : patach;
+      const other = nusach === "chabad" ? patach : chirik;
+      const b2 = textFor(bracha2, nusach).hebrew[0];
+      const sh = textFor(shehecheyanu, nusach).hebrew[0];
+      expect(b2, nusach).toContain(bet + vowel + zman);
+      expect(b2, nusach).not.toContain(bet + other + zman);
+      expect(sh, nusach).toContain(lamed + vowel + zman);
+      expect(sh, nusach).not.toContain(lamed + other + zman);
+    }
+    // The Chabad text differs from everyone else's only in that one vowel
+    for (const [sub, letter] of [[bracha2, bet], [shehecheyanu, lamed]] as const) {
+      expect(
+        textFor(sub, "chabad").hebrew[0].replace(letter + chirik + zman, letter + patach + zman)
+      ).toBe(textFor(sub, "ashkenaz").hebrew[0]);
+    }
+    expect(shehecheyanu.firstNightOnly).toBe(true);
+  });
+
   it("notes that the Temani bracha 1 and Hanerot Halalu are unchecked, and nothing else", () => {
     const noted = content.flatMap((section) =>
       section.content.flatMap((sub, i) =>

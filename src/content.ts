@@ -114,7 +114,27 @@ export const content: ContentSection[] = [
             english: [
               "Blessed are You, Lord our God, King of the universe, who performed miracles for our ancestors in those days, at this season."
             ]
+          },
+          chabad: {
+            hebrew: [
+              "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בִּזְּמַן הַזֶּה׃"
+            ],
+            transliteration: [
+              "Baruch atah Adonai Eloheinu melech ha'olam, she'asah nisim la'avoteinu bayamim hahem biz'man hazeh."
+            ],
+            // English: Sefaria Community Translation (CC0), lightly adapted to this wording
+            english: [
+              "Blessed are You, Lord our God, King of the universe, who performed miracles for our ancestors in those days, at this season."
+            ]
           }
+        },
+        byNusach: {
+          ashkenaz: "all",
+          sefardi: "all",
+          // Chabad says בִּזְּמַן (chirik), as in Sefaria's Weekday Siddur Chabad (Wikisource)
+          chabad: "chabad",
+          edotHamizrach: "all",
+          temani: "all"
         }
       }),
       subsection({
@@ -132,7 +152,27 @@ export const content: ContentSection[] = [
             english: [
               "Blessed are You, Lord our God, King of the universe, who has kept us alive, sustained us, and brought us to this season."
             ]
+          },
+          chabad: {
+            hebrew: [
+              "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵנוּ מֶלֶךְ הָעוֹלָם שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לִזְּמַן הַזֶּה׃"
+            ],
+            transliteration: [
+              "Baruch atah Adonai Eloheinu melech ha'olam, shehecheyanu v'kiy'manu v'higi'anu liz'man hazeh."
+            ],
+            // English: Sefaria Community Translation (CC0)
+            english: [
+              "Blessed are You, Lord our God, King of the universe, who has kept us alive, sustained us, and brought us to this season."
+            ]
           }
+        },
+        byNusach: {
+          ashkenaz: "all",
+          sefardi: "all",
+          // Chabad says לִזְּמַן (chirik), as in Sefaria's Weekday Siddur Chabad (Wikisource)
+          chabad: "chabad",
+          edotHamizrach: "all",
+          temani: "all"
         }
       })
     ]
