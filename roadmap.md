@@ -8,6 +8,8 @@
     - [x] Ashkenaz (existing)
     - [x] Sefaradi (existing)
     - [x] Chabad — fixed to the correct Arizal-based bracha (`ner ḥanukkah`, no `shel`) & corrected Hanerot text
+        - Dec 2026: Hanerot Hebrew now word for word from Sefaria's Weekday Siddur Chabad (Wikisource text); bracha 1 checked against it, same words. Chabad.org blocks automated fetching, so still to check by hand against a printed Tehillat Hashem
+        - [ ] That siddur has `בִּזְּמַן` (bracha 2) and `לִזְּמַן` (Shehecheyanu) where we share `בַּזְּמַן` / `לַזְּמַן` with everyone; decide whether Chabad gets its own variants
     - [x] Edot HaMizrach — added (compact Hanerot form per Ben Ish Chai / Kaf HaChaim). Dec 2026: Hanerot Hebrew now word for word from Sefaria's Siddur Edot HaMizrach (Shaliehsaboo Edition, CC0); brachot checked against it, same words (it spells אֱלֹהֵינוּ / שֶׁהֶחֱיָֽינוּ in full and writes the Name יְהֹוָה)
     - [x] Temani — added (Yemenite Baladi, per the Maharitz Tiklal)
 - [ ] Source all texts in `hanerot.txt` (now a labelled multi-nusach reference) & get a competent Hebrew review
