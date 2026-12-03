@@ -5,7 +5,7 @@ export const GrantLocationButton = styled.button`
   border: none;
   padding: 15px;
   color: #223;
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-ui);
   border-radius: 10px;
   font-weight: bold;
   font-size: 1rem;
@@ -18,7 +18,7 @@ export const GoToMyZmanimButton = styled.button`
   border: none;
   padding: 8px;
   color: #223;
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-ui);
   border-radius: 10px;
   font-weight: bold;
   font-size: 1rem;

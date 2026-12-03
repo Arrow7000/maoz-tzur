@@ -22,13 +22,13 @@
     color: #ddddc8;
     background-color: rgba(34, 34, 51, .95);
     box-shadow: 0 2px 14px #001;
-    font-family: "Open Sans", sans-serif;
+    font-family: var(--font-ui);
     text-align: center;
     animation: toast-in .3s ease-out both;
 }
 
 .Toast__text {
-    font-size: 20px;
+    font-size: var(--type-lead);
     font-weight: 600;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .Toast__detail {
-    font-size: 14px;
+    font-size: var(--type-small);
     color: rgba(221, 221, 200, .8);
 }
 

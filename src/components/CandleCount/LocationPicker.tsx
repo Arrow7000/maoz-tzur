@@ -19,7 +19,7 @@ const Input = styled.input`
   border-radius: 10px;
   background-color: #ddddc8;
   color: #223;
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-ui);
   font-size: 1rem; /* 16px+ stops iOS zooming in */
 `;
 
@@ -40,7 +40,7 @@ const Result = styled.button`
   border-top: 1px solid #334;
   background: none;
   color: #ddddc8;
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-ui);
   font-size: 1rem;
   text-align: left;
   cursor: pointer;
@@ -54,7 +54,7 @@ const Result = styled.button`
 
 const Hint = styled.p`
   margin: 6px 2px;
-  font-size: 0.9rem;
+  font-size: var(--type-small);
 `;
 
 /** Search the built-in city list: no geocoding service, works offline */

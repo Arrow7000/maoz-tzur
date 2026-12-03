@@ -4,7 +4,7 @@
     justify-content: center;
     flex-flow: row wrap;
     gap: 8px;
-    font-family: "Open Sans", sans-serif;
+    font-family: var(--font-ui);
     width: 100%;
 }
 
@@ -17,8 +17,8 @@
     padding: 6px 14px;
     color: #ddddc8;
     background-color: transparent;
-    font-family: "Open Sans", sans-serif;
-    font-size: 15px;
+    font-family: var(--font-ui);
+    font-size: var(--type-body);
     border: 1px solid rgba(221, 221, 200, .35);
     border-radius: 999px;
     cursor: pointer;

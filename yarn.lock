@@ -446,6 +446,16 @@
   resolved "https://registry.yarnpkg.com/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz#b21affb804cc167c133d95f45b3a1dc1323b9a87"
   integrity sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==
 
+"@fontsource/frank-ruhl-libre@^5.3.0":
+  version "5.3.0"
+  resolved "https://registry.yarnpkg.com/@fontsource/frank-ruhl-libre/-/frank-ruhl-libre-5.3.0.tgz#97247ff158951132ad6f705425ea4ff2c9118889"
+  integrity sha512-t9cbVzyuEJZGYafP01s7FQ1KAkh/Fs2nakfPzZpPY8BtfvGlZxQRxXAqJ/qluyfZXilpqw0Hk+GlYiWfmSSRTg==
+
+"@fontsource/source-sans-3@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/source-sans-3/-/source-sans-3-5.3.1.tgz#f67103c29100675b54afce80037892f889c15617"
+  integrity sha512-O3YxvbotUOgYI2Zx0bBcEMNjnwitRf9P2+9pd54sMoux1NHrdXnMwZusw2P78lFhEzOPN4glOEQmX0ASaS68uA==
+
 "@hebcal/core@^6.17.1":
   version "6.17.1"
   resolved "https://registry.yarnpkg.com/@hebcal/core/-/core-6.17.1.tgz#e363c4b136911ee2802591c6e67d8c9e10602566"

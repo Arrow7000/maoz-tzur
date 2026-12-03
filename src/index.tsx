@@ -6,6 +6,13 @@ import { MaozTzur } from "./components/MaozTzur";
 import { init } from "@sentry/browser";
 import { theme } from "./theme";
 import "./global.css";
+// Self-hosted fonts: only the weights used. Each file covers a script subset
+// (unicode-range), so browsers fetch just the ones the page needs.
+import "@fontsource/source-sans-3/400.css";
+import "@fontsource/source-sans-3/400-italic.css";
+import "@fontsource/source-sans-3/600.css";
+import "@fontsource/frank-ruhl-libre/400.css";
+import "@fontsource/frank-ruhl-libre/500.css";
 
 init({ dsn: "https://12b71bb4693b4815b620c1c086ebfc12@sentry.io/1862259" });
 

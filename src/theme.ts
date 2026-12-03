@@ -30,9 +30,9 @@ export const brass = {
 
 export const fonts = {
   /** Buttons, notes, transliteration and other UI */
-  ui: '"Open Sans", "Segoe UI", system-ui, -apple-system, sans-serif',
+  ui: '"Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif',
   /** Headings and the English translation */
-  serif: '"Open Sans", Georgia, "Times New Roman", serif',
+  serif: '"Frank Ruhl Libre", Georgia, "Times New Roman", serif',
   /** The Hebrew liturgy */
   hebrew: '"shofar", "david_clm", "Alef", serif',
 };
@@ -43,6 +43,7 @@ export const fonts = {
  * `var(--type-liturgy-wide)`.
  */
 export const typeScale = {
+  overline: "0.6875rem", // 11px: small uppercase labels
   caption: "0.8125rem", // 13px: overlines, footnotes
   small: "0.875rem", // 14px: notes under the candle count
   body: "1rem", // 16px
@@ -93,7 +94,7 @@ export const theme = createTheme({
     body2: { fontSize: typeScale.small, lineHeight: 1.5 },
     caption: { fontSize: typeScale.caption, lineHeight: 1.5 },
     overline: {
-      fontSize: "0.6875rem",
+      fontSize: typeScale.overline,
       fontWeight: 600,
       letterSpacing: "0.08em",
       lineHeight: 1.6,

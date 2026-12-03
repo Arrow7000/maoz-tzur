@@ -18,6 +18,9 @@ import { LocationPicker } from "./LocationPicker";
 
 const Text = styled.h3`
   margin: 0.5em 0;
+  font-size: var(--type-lead);
+  font-weight: 600;
+  line-height: 1.4;
 `;
 
 interface CandleCountProps {
@@ -69,8 +72,9 @@ const whenToLight: Record<NightKind, string | null> = {
 
 const Note = styled.p`
   margin: 0.25em auto;
-  font-size: 0.9rem;
+  font-size: var(--type-small);
   line-height: 1.5;
+  color: var(--mui-palette-text-secondary);
   max-width: 34em;
   text-align: center;
 `;
