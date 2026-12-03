@@ -240,7 +240,7 @@ const Card = styled.div`
       background-blend-mode: soft-light, multiply;
       mix-blend-mode: color-dodge;
       filter: brightness(0.8) contrast(1.15) saturate(0.95);
-      opacity: ${shown(0.35)};
+      opacity: ${shown(0.42)};
     }
 
     /* Iridescence on the navy, where the light falls */
@@ -249,14 +249,14 @@ const Card = styled.div`
       background-size: 400% 400%;
       background-position: ${shift(4)};
       mix-blend-mode: screen;
-      opacity: ${shown(0.08, 0.4)};
+      opacity: ${shown(0.1, 0.55)};
       ${mask(`radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y), #000 0%, rgba(0,0,0,0.35) 45%, transparent 85%)`)}
     }
 
     /* Glitter, in colour */
     .s3 {
       background-image: ${GLITTER}, ${bands("115deg", "2.6%")}, radial-gradient(${atPointer}, #fff 0%, #555 40%, #222 90%);
-      background-size: 21% auto, 400% 400%, 100% 100%;
+      background-size: 30% auto, 400% 400%, 100% 100%;
       background-position: ${shift(1.5)}, ${shift(4)}, center;
       background-blend-mode: multiply, multiply;
       mix-blend-mode: color-dodge;
@@ -293,7 +293,7 @@ const Card = styled.div`
       background-image:
         ${NEBULA},
         ${bands("82deg", "3%")},
-        radial-gradient(${atPointer}, hsla(180, 100%, 92%, 0.9) 0%, hsla(220, 40%, 45%, 0.55) 30%, #000 75%);
+        radial-gradient(${atPointer}, hsla(180, 100%, 92%, 0.9) 0%, hsla(220, 40%, 40%, 0.5) 25%, #000 65%);
       background-size: 100% 100%, 400% 900%, 100% 100%;
       background-position: center, ${shift(3)}, center;
       background-blend-mode: overlay, multiply;
@@ -416,7 +416,7 @@ const Card = styled.div`
         ${GLITTER},
         conic-gradient(from 0deg at var(--pointer-x) var(--pointer-y), ${SPECTRUM.join(", ")}, ${SPECTRUM[0]}),
         radial-gradient(${atPointer}, hsla(40, 10%, 0%, 0.95) 8%, hsla(40, 0%, 95%, 0.2) 90%);
-      background-size: 20% auto, 27% auto, 100% 100%, 100% 100%;
+      background-size: 30% auto, 41% auto, 100% 100%, 100% 100%;
       background-position: 45% 45%, ${shift(1.3)}, center, center;
       background-blend-mode: soft-light, hard-light, overlay;
       mix-blend-mode: color-dodge;
@@ -433,12 +433,12 @@ const Card = styled.div`
       background-position: ${shift(-2)}, center;
       background-blend-mode: multiply;
       mix-blend-mode: screen;
-      opacity: ${shown(0.35, 0.7)};
+      opacity: ${shown(0.3, 0.9)};
     }
 
     .s3 {
       background-image: ${GLITTER};
-      background-size: 20% auto;
+      background-size: 34% auto;
       background-position: calc(50% + var(--parallax-x) * 2px) calc(50% + var(--parallax-y) * 2px);
       mix-blend-mode: color-dodge;
       filter: brightness(calc(0.7 + var(--pointer-from-center) * 0.6)) contrast(1.4);
