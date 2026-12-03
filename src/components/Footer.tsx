@@ -1,5 +1,5 @@
-import React, { lazy, Suspense } from "react";
-import "./Footer.css";
+import React, { lazy, ReactNode, Suspense } from "react";
+import { Box, Link, Typography } from "@mui/material";
 import type { ShowToast } from "../fun/Toast";
 
 // Way down the page, so it can come later
@@ -16,48 +16,68 @@ interface Props {
   newLanguages?: ExtraLanguage[];
 }
 
+const External = ({ href, children }: { href: string; children: ReactNode }) => (
+  <Link href={href} target="_blank" rel="noopener">
+    {children}
+  </Link>
+);
+
 function Footer({ showToast, newLanguages = [] }: Props) {
   return (
-    <section className="Footer" id="footer">
+    <Box
+      component="section"
+      id="footer"
+      // Room so the toasts don't cover it at the bottom of the page
+      sx={{ px: 2, pb: 14 }}
+    >
       {showToast && (
         <Suspense fallback={null}>
           <Dreidel showToast={showToast} />
         </Suspense>
       )}
-      <p className="credits">
-        Made with ❤ by{" "}
-        <a href="https://adler.dev" target="_blank">
-          Aron Adler
-        </a>
+      <Typography
+        variant="body2"
+        sx={{ mb: 4, lineHeight: 1.8, color: "text.secondary" }}
+      >
+        Made with ❤ by <External href="https://adler.dev">Aron Adler</External>
         <br />
         Times calculated with{" "}
-        <a href="https://www.hebcal.com" target="_blank">
-          Hebcal
-        </a>
+        <External href="https://www.hebcal.com">Hebcal</External>
         {" · "}
-        <a href="https://github.com/Arrow7000/maoz-tzur" target="_blank">
+        <External href="https://github.com/Arrow7000/maoz-tzur">
           Source on GitHub
-        </a>
+        </External>
         <br />
         Texts from{" "}
-        <a href="https://he.wikisource.org/wiki/%D7%94%D7%A0%D7%A8%D7%95%D7%AA_%D7%94%D7%9C%D7%9C%D7%95" target="_blank">
+        <External href="https://he.wikisource.org/wiki/%D7%94%D7%A0%D7%A8%D7%95%D7%AA_%D7%94%D7%9C%D7%9C%D7%95">
           Wikisource
-        </a>{" "}
+        </External>{" "}
         (CC BY-SA) and{" "}
-        <a href="https://www.sefaria.org" target="_blank">
-          Sefaria
-        </a>
-      </p>
+        <External href="https://www.sefaria.org">Sefaria</External>
+      </Typography>
       {newLanguages.length > 0 && (
-        <p className="Footer__textsNote">
+        // A quiet footnote about the transliterations / translations
+        <Typography
+          variant="caption"
+          component="p"
+          className="Footer__textsNote"
+          sx={{
+            maxWidth: "30em",
+            mx: "auto",
+            mt: -2,
+            mb: 4,
+            fontStyle: "italic",
+            color: "text.secondary",
+          }}
+        >
           The {newLanguages.map((l) => newLanguageNames[l]).join(" and ")} are
           new. Spotted a mistake?{" "}
-          <a href="mailto:maoztzur@adler.dev?subject=Maoz%20Tzur%20text%20correction">
+          <Link href="mailto:maoztzur@adler.dev?subject=Maoz%20Tzur%20text%20correction">
             Let us know
-          </a>
-        </p>
+          </Link>
+        </Typography>
       )}
-    </section>
+    </Box>
   );
 }
 

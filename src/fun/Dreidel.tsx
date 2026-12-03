@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { IconButton } from "@mui/material";
 import "./Dreidel.css";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import {
@@ -51,13 +52,26 @@ export default function Dreidel({ showToast }: { showToast: ShowToast }) {
   const { letter } = dreidelOutcome(face, pe);
 
   return (
-    <button
-      type="button"
+    <IconButton
       className={`Dreidel${spinning ? " Dreidel--spinning" : ""}`}
       onClick={spin}
       aria-label="Spin the dreidel"
       aria-disabled={spinning || undefined}
       title="Spin the dreidel"
+      sx={{
+        width: 56,
+        height: 64,
+        mb: 2,
+        borderRadius: 1,
+        opacity: 0.75,
+        transition: (t) =>
+          t.transitions.create(["opacity", "transform", "background-color"]),
+        "&:hover, &.Mui-focusVisible": { opacity: 1, transform: "translateY(-2px)" },
+        "&.Dreidel--spinning": { cursor: "progress" },
+        "@media (prefers-reduced-motion: reduce)": {
+          "&:hover, &.Mui-focusVisible": { transform: "none" },
+        },
+      }}
     >
       <svg viewBox="0 0 40 56" aria-hidden="true">
         <defs>
@@ -86,6 +100,6 @@ export default function Dreidel({ showToast }: { showToast: ShowToast }) {
           {letter}
         </text>
       </svg>
-    </button>
+    </IconButton>
   );
 }

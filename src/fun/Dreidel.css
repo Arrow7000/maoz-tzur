@@ -1,34 +1,4 @@
-.Dreidel {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 64px;
-    margin: 0 auto 1em;
-    padding: 4px;
-    border: 0;
-    border-radius: 12px;
-    background: none;
-    cursor: pointer;
-    opacity: .75;
-    transition: opacity .2s, transform .2s;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.Dreidel:hover,
-.Dreidel:focus-visible {
-    opacity: 1;
-    transform: translateY(-2px);
-}
-
-.Dreidel:focus {
-    outline: 0;
-}
-
-.Dreidel:focus-visible {
-    outline: 2px solid #ddddc8;
-    outline-offset: 2px;
-}
+/* The button itself is an MUI IconButton (see Dreidel.tsx) */
 
 .Dreidel svg {
     width: 36px;
@@ -39,10 +9,6 @@
 
 .Dreidel__letter {
     font-family: var(--font-hebrew);
-}
-
-.Dreidel--spinning {
-    cursor: progress;
 }
 
 .Dreidel--spinning svg {

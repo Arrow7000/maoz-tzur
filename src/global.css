@@ -32,19 +32,6 @@ textarea {
     margin: 0;
 }
 
-/* Hide only visually, but keep for screen readers */
-.visuallyhidden {
-    border: 0;
-    clip: rect(0 0 0 0);
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    padding: 0;
-    position: absolute;
-    width: 1px;
-    white-space: nowrap;
-}
-
 /* Printing the texts: black on white, no decoration */
 @media print {
     * {

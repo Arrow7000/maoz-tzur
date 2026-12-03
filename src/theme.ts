@@ -187,7 +187,7 @@ export const theme = createTheme({
       styleOverrides: { paper: { backgroundColor: navy.raised } },
     },
     MuiAutocomplete: {
-      styleOverrides: { paper: { backgroundColor: navy.raised } },
+      styleOverrides: { paper: { backgroundColor: navy.raised, textAlign: "left" } },
     },
     // M3 snackbars are inverse: navy on cream
     MuiSnackbarContent: {

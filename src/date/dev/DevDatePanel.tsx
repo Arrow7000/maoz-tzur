@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import "./DevDatePanel.css";
+import { Box, Button, Chip, Paper, TextField } from "@mui/material";
+import { navy } from "../../theme";
 import { getChanukahInfo } from "../../chanukah";
 import { addDays, DayKey, firstNightOfChanukah, toDayKey } from "../simulatedDate";
 
@@ -38,50 +39,90 @@ export function DevDatePanel({ now, simulated, setDay, replayFinale }: Props) {
   const eighthNight = info.type === "night" && info.night === 8;
 
   return (
-    <div
-      className={`DevDate${simulated ? " DevDate--simulated" : ""}`}
+    <Box
       data-testid="dev-date-panel"
+      sx={{
+        position: "fixed",
+        top: "calc(8px + env(safe-area-inset-top))",
+        left: 8,
+        zIndex: "speedDial",
+        maxWidth: "calc(100vw - 16px)",
+        textAlign: "left",
+      }}
     >
-      <button
-        type="button"
-        className="DevDate__chip"
+      <Chip
+        size="small"
+        clickable
+        variant={simulated ? "filled" : "outlined"}
+        color={simulated ? "warning" : "default"}
         aria-expanded={open}
         title={simulated ? "Simulated date (dev only)" : "Date (dev only)"}
         onClick={() => setOpen((o) => !o)}
-      >
-        {simulated && <span className="DevDate__badge">SIM</span>}
-        {readout(now)}
-      </button>
+        label={
+          <>
+            {simulated && <b>SIM </b>}
+            {readout(now)}
+          </>
+        }
+        sx={{
+          height: 28,
+          fontSize: 12,
+          bgcolor: simulated ? undefined : "background.paper",
+          opacity: simulated || open ? 1 : 0.7,
+          "&:hover": { opacity: 1 },
+        }}
+      />
       {open && (
-        <div className="DevDate__controls">
-          <input
+        <Paper
+          elevation={4}
+          sx={{
+            mt: 0.5,
+            p: 1,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 0.5,
+            bgcolor: navy.raised,
+            "& .MuiButton-root": { minHeight: 32, fontSize: 12, px: 1.25 },
+          }}
+        >
+          <TextField
             type="date"
-            aria-label="Simulated date"
+            size="small"
             value={day}
             onChange={(e) => e.target.value && setDay(e.target.value)}
+            slotProps={{
+              htmlInput: { "aria-label": "Simulated date", style: { fontSize: 12 } },
+            }}
           />
-          <button type="button" onClick={() => setDay(addDays(day, -1))}>
+          <Button size="small" variant="outlined" onClick={() => setDay(addDays(day, -1))}>
             −1 day
-          </button>
-          <button type="button" onClick={() => setDay(addDays(day, 1))}>
+          </Button>
+          <Button size="small" variant="outlined" onClick={() => setDay(addDays(day, 1))}>
             +1 day
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            size="small"
+            variant="outlined"
             onClick={() => setDay(firstNightOfChanukah(now.getFullYear()))}
           >
             First night of Chanukah
-          </button>
-          <button type="button" disabled={!simulated} onClick={() => setDay(null)}>
+          </Button>
+          <Button
+            size="small"
+            variant="outlined"
+            disabled={!simulated}
+            onClick={() => setDay(null)}
+          >
             Today
-          </button>
+          </Button>
           {eighthNight && (
-            <button type="button" onClick={replayFinale}>
+            <Button size="small" variant="contained" onClick={replayFinale}>
               Replay finale
-            </button>
+            </Button>
           )}
-        </div>
+        </Paper>
       )}
-    </div>
+    </Box>
   );
 }
