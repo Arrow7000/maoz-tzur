@@ -79,8 +79,14 @@ const click = (name: RegExp) =>
     fireEvent.click(screen.getByRole("button", { name }));
   });
 
-/** The floating button that opens the nusach / language panel */
-const opener = () => screen.getByRole("button", { expanded: false });
+/** The floating button that opens the nusach / language sheet */
+const opener = () => screen.getByRole("button", { name: "Nusach and languages" });
+
+/** Choose a nusach in the open sheet */
+const pick = (name: RegExp) =>
+  act(async () => {
+    fireEvent.click(screen.getByRole("radio", { name }));
+  });
 
 const openSelector = () =>
   act(async () => {
@@ -313,24 +319,24 @@ describe("Shehecheyanu", () => {
 });
 
 describe("selector", () => {
-  it("shows the current nusach on the opener and marks the selected one", async () => {
+  it("opens a non-modal sheet with the nusach as radio buttons", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
-    expect(opener().textContent).toContain("Ashkenaz");
     await openSelector();
-    screen.getByRole("dialog", { name: "Nusach" });
-    expect(
-      screen.getByRole("button", { name: /Ashkenaz/, pressed: true })
-    ).toBeTruthy();
+    const sheet = screen.getByRole("dialog", { name: "Nusach and languages" });
+    expect(sheet.getAttribute("aria-modal")).toBe("false");
+    expect(document.activeElement).toBe(sheet);
+    screen.getByRole("radio", { name: "Ashkenaz", checked: true });
 
-    await click(/^Chabad$/);
-    expect(screen.getByRole("button", { name: /Chabad/, pressed: true })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Ashkenaz/, pressed: false })).toBeTruthy();
+    await pick(/^Chabad$/);
+    screen.getByRole("radio", { name: "Chabad", checked: true });
+    screen.getByRole("radio", { name: "Ashkenaz", checked: false });
     expect(localStorage.getItem("savedNusach")).toBe("chabad");
 
     await closeSelector();
-    expect(opener().textContent).toContain("Chabad");
     expect(document.activeElement).toBe(opener());
+    await openSelector();
+    screen.getByRole("radio", { name: "Chabad", checked: true });
   });
 
   it("closes with the close button", async () => {
@@ -353,7 +359,7 @@ describe("selector", () => {
       [/^Chabad$/, false],
       [/^Temani$/, false],
     ] as const) {
-      await click(name);
+      await pick(name);
       expect(titles().includes("Mizmor Shir Chanukat HaBayit"), String(name)).toBe(shown);
       expect(titles()).toContain("Maoz Tzur");
     }
@@ -365,20 +371,20 @@ describe("selector", () => {
     const notes = () => document.querySelectorAll(".note");
     expect(notes()).toHaveLength(0);
     await openSelector();
-    await click(/^Temani$/);
+    await pick(/^Temani$/);
     expect([...notes()].map((n) => n.textContent)).toEqual([
       "This text hasn't yet been checked against a Yemenite siddur.",
       "This text hasn't yet been checked against a Yemenite siddur.",
     ]);
   });
 
-  it("offers transliteration and English toggles, both off by default", async () => {
+  it("offers transliteration and English checkboxes, both off by default", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
     await openSelector();
-    expect(screen.getAllByRole("switch")).toEqual([
-      screen.getByRole("switch", { name: "Transliteration", checked: false }),
-      screen.getByRole("switch", { name: "English", checked: false }),
+    expect(screen.getAllByRole("checkbox")).toEqual([
+      screen.getByRole("checkbox", { name: "Transliteration", checked: false }),
+      screen.getByRole("checkbox", { name: "English translation", checked: false }),
     ]);
     expect(document.querySelector(".extra")).toBeNull();
   });
@@ -412,8 +418,8 @@ describe("transliteration and English", () => {
     setToday("2026-12-06T12:00:00Z");
     await renderWith();
     await openSelector();
-    const toggle = screen.getByRole("switch", { name: /Transliteration/ });
-    expect(screen.queryByRole("switch", { name: /English/ })).toBeNull();
+    const toggle = screen.getByRole("checkbox", { name: /Transliteration/ });
+    expect(screen.queryByRole("checkbox", { name: /English/ })).toBeNull();
     expect((toggle as HTMLInputElement).checked).toBe(false);
     expect(screen.queryByText("echad")).toBeNull();
 
@@ -440,7 +446,7 @@ describe("transliteration and English", () => {
 
     await openSelector();
     await act(async () => {
-      fireEvent.click(screen.getByRole("switch", { name: /Transliteration/ }));
+      fireEvent.click(screen.getByRole("checkbox", { name: /Transliteration/ }));
     });
     expect(screen.queryByText("shtayim")).toBeNull();
     expect(localStorage.getItem("showTransliteration")).toBeNull();
@@ -462,7 +468,7 @@ describe("the note that the extra languages are new", () => {
     await openSelector();
     const toggle = (name: RegExp) =>
       act(async () => {
-        fireEvent.click(screen.getByRole("switch", { name }));
+        fireEvent.click(screen.getByRole("checkbox", { name }));
       });
 
     await toggle(/English/);

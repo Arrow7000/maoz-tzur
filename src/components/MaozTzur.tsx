@@ -28,7 +28,7 @@ const languageOptions: { value: ExtraLanguage; label: string; key: string }[] =
       label: "Transliteration",
       key: "showTransliteration",
     },
-    { value: "english", label: "English", key: "showEnglish" },
+    { value: "english", label: "English translation", key: "showEnglish" },
   ];
 
 interface Props {
