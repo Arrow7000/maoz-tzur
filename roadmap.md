@@ -8,7 +8,7 @@
     - [x] Ashkenaz (existing)
     - [x] Sefaradi (existing)
     - [x] Chabad — fixed to the correct Arizal-based bracha (`ner ḥanukkah`, no `shel`) & corrected Hanerot text
-    - [x] Edot HaMizrach — added (compact 36-word Hanerot form per Ben Ish Chai / Kaf HaChaim)
+    - [x] Edot HaMizrach — added (compact Hanerot form per Ben Ish Chai / Kaf HaChaim). Dec 2026: Hanerot Hebrew now word for word from Sefaria's Siddur Edot HaMizrach (Shaliehsaboo Edition, CC0); brachot checked against it, same words (it spells אֱלֹהֵינוּ / שֶׁהֶחֱיָֽינוּ in full and writes the Name יְהֹוָה)
     - [x] Temani — added (Yemenite Baladi, per the Maharitz Tiklal)
 - [ ] Source all texts in `hanerot.txt` (now a labelled multi-nusach reference) & get a competent Hebrew review
     - [ ] **Needs a knowledgeable human review** (Dec 2026): every transliteration, and the original English translations below. Each variant's source is in a comment in `src/content.ts`

@@ -88,7 +88,8 @@ export const content: ContentSection[] = [
           sefardi: "withoutShel",
           // Chabad follows the Ari: no "shel" (13-word bracha) — Siddur Torah Or / Chabad.org
           chabad: "withoutShel",
-          // Edot HaMizrach (per Ben Ish Chai / Kaf HaChaim / R' Ovadia Yosef)
+          // Edot HaMizrach (per Ben Ish Chai / Kaf HaChaim / R' Ovadia Yosef); same words as Sefaria's
+          // Siddur Edot HaMizrach (Shaliehsaboo Edition, CC0), which spells אֱלֹהֵינוּ in full
           edotHamizrach: "withoutShel",
           // Temani (Yemenite, Baladi) keeps "shel" per the Tiklal / Masechet Soferim
           temani: "withShel"
@@ -183,15 +184,16 @@ export const content: ContentSection[] = [
               "Throughout the eight days of Chanukah these lights are holy, and we are not permitted to make use of them, but only to look at them, in order to give thanks and praise to Your great name for Your miracles, for Your wonders and for Your acts of salvation."
             ]
           },
-          // Edot HaMizrach: compact 36-word form (Ben Ish Chai / Kaf HaChaim / Siddur Edot HaMizrach)
+          // Edot HaMizrach: compact form (Ben Ish Chai / Kaf HaChaim). Hebrew word for word from
+          // Sefaria, Siddur Edot HaMizrach (Shaliehsaboo Edition, CC0), split into two paragraphs
           edotHamizrach: {
             hebrew: [
-              "הַנֵּרוֹת הַלָּלוּ אֲנַחְנוּ מַדְלִיקִין, עַל הַנִּסִּים וְעַל הַתְּשׁוּעוֹת וְעַל הַנִּפְלָאוֹת, שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים.",
-              "וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה, הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ, וְאֵין לָנוּ רְשׁוּת לְהִשׁתַּמֵשׁ בָּהֵם, אֶלָּא לִרְאוֹתָם בִּלְבָד, כְּדֵי לְהוֹדוֹת לְשִׁמְךָ, עַל נִסֶּיךָ נִפְלָאוֹתֶיךָ וּתְשׁוּעוֹתֶיךָ."
+              "הַנֵּרוֹת הַלָּלוּ אֲנַחְנוּ מַדְלִיקִין עַל הַנִּסִּים, וְעַל הַתְּשׁוּעוֹת, וְעַל הַנִּפְלָאוֹת, שֶׁעָשִׂיתָ לַאֲבוֹתֵֽינוּ עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים.",
+              "וְכָל־שְׁמוֹנַת יְמֵי חֲנֻכָּה הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ, וְאֵין לָנוּ רְשׁוּת לְהִשְׁתַּמֵּשׁ בָּהֶם, אֶלָּא לִרְאוֹתָם בִּלְבָד כְּדֵי לְהוֹדוֹת לִשְׁמֶךָ עַל נִסֶּיךָ נִפְלְאוֹתֶיךָ וִישׁוּעוֹתֶיךָ:"
             ],
             transliteration: [
-              "Hanerot halalu anachnu madlikin, al hanisim v'al hat'shu'ot v'al hanifla'ot, she'asita la'avoteinu al y'dei kohanecha hak'doshim.",
-              "V'chol sh'monat y'mei Chanukah, hanerot halalu kodesh, v'ein lanu r'shut l'hishtamesh bahem, ela lir'otam bilvad, k'dei l'hodot l'shimcha, al nisecha nifla'otecha ut'shu'otecha."
+              "Hanerot halalu anachnu madlikin al hanisim, v'al hat'shu'ot, v'al hanifla'ot, she'asita la'avoteinu al y'dei kohanecha hak'doshim.",
+              "V'chol sh'monat y'mei Chanukah hanerot halalu kodesh, v'ein lanu r'shut l'hishtamesh bahem, ela lir'otam bilvad k'dei l'hodot lishmecha al nisecha nifl'otecha vishu'otecha."
             ],
             // English: Original translation, needs review
             english: [
