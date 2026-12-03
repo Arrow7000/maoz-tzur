@@ -1,7 +1,6 @@
 import React from "react";
 import "./Section.css";
 import { textFor } from "../content";
-import { SpeakButton } from "../fun/SpeakButton";
 
 export type ShownLanguages = Record<ExtraLanguage, boolean>;
 
@@ -12,8 +11,6 @@ interface Props {
   languages?: ShownLanguages;
   /** Tonight is a later night of Chanukah, so first-night-only texts are dimmed */
   firstNightPassed?: boolean;
-  /** A Hebrew voice to read paragraphs aloud with, if the browser has one */
-  voice?: SpeechSynthesisVoice | null;
 }
 
 const extraLanguages: { key: ExtraLanguage; lang: string }[] = [
@@ -21,7 +18,7 @@ const extraLanguages: { key: ExtraLanguage; lang: string }[] = [
   { key: "english", lang: "en" },
 ];
 
-function Section({ section, nusach, languages, firstNightPassed, voice }: Props) {
+function Section({ section, nusach, languages, firstNightPassed }: Props) {
   const { title, subtitle, content } = section;
 
   return (
@@ -47,13 +44,6 @@ function Section({ section, nusach, languages, firstNightPassed, voice }: Props)
               ) : null}
               {variant.hebrew.map((hebrew, j) => (
                 <div key={j} className="paragraph">
-                  {voice && (
-                    <SpeakButton
-                      id={`${title}-${i}-${j}`}
-                      text={hebrew}
-                      voice={voice}
-                    />
-                  )}
                   <p className="text hebrew" lang="he">
                     {hebrew}
                   </p>
