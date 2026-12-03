@@ -151,7 +151,7 @@ const CandleCountLines: FC<CandleCountProps> = ({ today, info, location }) => {
         <>
           <Headline>No candles tonight</Headline>
           <Supporting>
-            It's the last day of Chanukah. Chag sameach, and see you next year.
+            It's the last day of Chanukah. Chag{"\u00a0"}sameach, and see you next year.
           </Supporting>
         </>
       );

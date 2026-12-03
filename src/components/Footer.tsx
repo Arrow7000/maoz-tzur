@@ -63,6 +63,7 @@ function Footer({ showToast, newLanguages = [] }: Props) {
           className="Footer__textsNote"
           sx={{
             maxWidth: "30em",
+            textWrap: "balance",
             mx: "auto",
             mt: -2,
             mb: 4,

@@ -78,7 +78,9 @@ export function Toast({ toast }: { toast: ShownToast | null }) {
           // The wrapper above is the live region; no second announcement
           role="none"
           sx={{
-            flexGrow: 0,
+            // Phones: the full width between the 16dp margins, lined up with
+            // the FAB's edge; wider: as wide as the message
+            flexGrow: { xs: 1, sm: 0 },
             minWidth: { xs: 0, sm: 288 },
             maxWidth: 560,
             textAlign: "start",
