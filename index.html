@@ -47,6 +47,22 @@
 
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:creator" content="@Aron_Adler" />
+    <!-- Google Analytics (GA4), only on the production domain so dev and deploy previews aren't counted -->
+    <script>
+      if (location.hostname === "maoztzur.com") {
+        var gaId = "G-TBEKQVX02J";
+        var gaScript = document.createElement("script");
+        gaScript.async = true;
+        gaScript.src = "https://www.googletagmanager.com/gtag/js?id=" + gaId;
+        document.head.appendChild(gaScript);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          dataLayer.push(arguments);
+        };
+        gtag("js", new Date());
+        gtag("config", gaId);
+      }
+    </script>
   </head>
 
   <body>
