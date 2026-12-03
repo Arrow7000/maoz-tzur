@@ -153,11 +153,9 @@ describe("8th-night finale in dev", () => {
     vi.useRealTimers();
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
     vi.setSystemTime(new Date("2026-12-03T15:30:00Z"));
-    // As if it had already been shown this Chanukah on this device
-    localStorage.setItem("finaleShownYear", "5787");
   });
 
-  it("plays when moving to the 8th night live, despite the once-a-year flag", async () => {
+  it("plays when moving to the 8th night live", async () => {
     await renderApp();
     await act(async () => fireEvent.click(chip()));
     await act(async () => {
@@ -175,8 +173,6 @@ describe("8th-night finale in dev", () => {
     await lightUp();
     expect(finaleToast()).not.toBeNull();
     expect(sparkleBurst).toHaveBeenCalledOnce();
-    // A simulated date leaves the real flag alone
-    expect(localStorage.getItem("finaleShownYear")).toBe("5787");
   });
 
   it("replays from the dev panel on the 8th night", async () => {

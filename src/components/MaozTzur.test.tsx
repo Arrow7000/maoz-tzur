@@ -379,17 +379,16 @@ describe("8th-night finale", () => {
   const finaleToast = () =>
     screen.queryByText("חג שמח!", { selector: ".Toast__text" });
 
-  it("says חג שמח once the 8th night's candles are lit, once a year", async () => {
+  it("says חג שמח once the 8th night's candles are lit, on every visit", async () => {
     setToday("2026-12-11T12:00:00Z");
     await renderApp();
     await act(() => new Promise((r) => setTimeout(r, 10)));
     expect(finaleToast()).not.toBeNull();
-    expect(localStorage.getItem("finaleShownYear")).toBe("5787");
 
     cleanup();
     await renderApp();
     await act(() => new Promise((r) => setTimeout(r, 10)));
-    expect(finaleToast()).toBeNull();
+    expect(finaleToast()).not.toBeNull();
   });
 
   it("doesn't show on the 7th night", async () => {

@@ -48,7 +48,7 @@ export function DevDateProvider({ children }: { children: ReactNode }) {
   );
 
   const simulated = day !== null;
-  const devNow = useMemo(() => ({ simulated, replay }), [simulated, replay]);
+  const devNow = useMemo(() => ({ replay }), [replay]);
   const replayFinale = useCallback(() => setReplay((n) => n + 1), []);
 
   return (

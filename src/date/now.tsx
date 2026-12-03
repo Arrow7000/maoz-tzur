@@ -14,16 +14,14 @@ export function useNow(): Date {
 }
 
 /**
- * Dev-only hooks for testing things that normally happen once (the 8th-night
- * finale). In production nothing provides it, so these are the defaults.
+ * Dev-only hooks for the 8th-night finale. In production nothing provides it,
+ * so these are the defaults.
  */
 export interface DevNow {
-  /** Whether `useNow` is a simulated date rather than today */
-  simulated: boolean;
   /** Bumped by the dev panel's "Replay finale" button */
   replay: number;
 }
 
-export const DevNowContext = createContext<DevNow>({ simulated: false, replay: 0 });
+export const DevNowContext = createContext<DevNow>({ replay: 0 });
 
 export const useDevNow = (): DevNow => useContext(DevNowContext);

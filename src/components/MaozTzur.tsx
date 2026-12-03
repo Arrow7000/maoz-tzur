@@ -90,15 +90,8 @@ export function MaozTzur({ sections = content }: Props) {
   const location = useLocation();
   const reducedMotion = usePrefersReducedMotion();
   const [toast, showToast] = useToast();
-  // Dev only: a simulated date or "Replay finale" can show it again
   const devNow = useDevNow();
-  const onAllLit = useFinale(
-    chanukahInfo,
-    today,
-    showToast,
-    reducedMotion,
-    devNow.simulated || devNow.replay > 0
-  );
+  const onAllLit = useFinale(chanukahInfo, showToast, reducedMotion);
   const { disco, onShamashTap } = useDiscoMode(() =>
     showToast({ text: "Disco chanukiah! 🪩", detail: "For one minute only" })
   );
