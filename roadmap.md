@@ -21,7 +21,8 @@
     - English for Maoz Tzur stanzas 1–5: Singer 1915 (PD, on Sefaria), modernised (thee/thou → You) and lightly revised
     - English lightly reworded from the Sefaria Community Translation (CC0): Maoz Tzur stanza 6 (Chasof)
     - English that is **original**: Hanerot Halalu for Sefardi, Chabad, Edot HaMizrach and Temani
-    - Hebrew to double-check: `בַּזְמַן` (no dagesh) in most Hanerot variants vs `בַּזְּמַן` in the bracha, and `הָפּוּרְקָן` / `הָגְּבוּרוֹת` / `הָחֲנֻכָּה` (kamatz under the article) in the Sefardi Hanerot
+    - **Provenance (found Dec 2026 in the WhatsApp chat with Rabbi Roselaar):** on 23 Oct 2019 he sent links to Hebrew Wikisource ("סדר הדלקת נרות חנוכה" / "הנרות הללו") and a Mako article. Our Ashkenaz and Sefaradi Hanerot Halalu are word for word Wikisource's "הנוסח האשכנזי" / "הנוסח הספרדי" (CC BY-SA, credited in the footer). Wikisource doesn't name which Sephardi siddur its text comes from. Our Temani text closely follows the Masechet Soferim version on the same page
+    - Hebrew to double-check: `בַּזְמַן` (no dagesh) in most Hanerot variants vs `בַּזְּמַן` in the bracha, and `הָפּוּרְקָן` / `הָגְּבוּרוֹת` / `הָחֲנֻכָּה` (kamatz under the article) in the Sefardi Hanerot (these are in the Wikisource source too, so they weren't introduced by us, but they're probably still errors)
 
 ## Ideas & Feature Requests
 

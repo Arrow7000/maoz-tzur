@@ -27,6 +27,15 @@ function Footer({ showToast }: { showToast?: ShowToast }) {
         <a href="https://github.com/Arrow7000/maoz-tzur" target="_blank">
           Source on GitHub
         </a>
+        <br />
+        Texts from{" "}
+        <a href="https://he.wikisource.org/wiki/%D7%94%D7%A0%D7%A8%D7%95%D7%AA_%D7%94%D7%9C%D7%9C%D7%95" target="_blank">
+          Wikisource
+        </a>{" "}
+        (CC BY-SA) and{" "}
+        <a href="https://www.sefaria.org" target="_blank">
+          Sefaria
+        </a>
       </p>
     </section>
   );
