@@ -268,14 +268,14 @@ const Defs = ({ variant }: { variant: HoloVariant }) => (
     </radialGradient>
 
     {/* The light falling where the pointer is (moved by paintLight) */}
-    <radialGradient id={`${ID}-glare`} gradientUnits="userSpaceOnUse" cx="50" cy="48" r="46">
+    <radialGradient id={`${ID}-glare`} gradientUnits="userSpaceOnUse" cx="50" cy="52" r="46">
       <stop offset="0" stopColor="#fffaf0" stopOpacity="1" />
       <stop offset="0.22" stopColor="#fff3d6" stopOpacity="0.75" />
       <stop offset="0.5" stopColor="#fff3d6" stopOpacity="0" />
       <stop offset="0.75" stopColor="#000" stopOpacity="0.08" />
       <stop offset="1" stopColor="#000" stopOpacity="0.25" />
     </radialGradient>
-    <radialGradient id={`${ID}-spot`} gradientUnits="userSpaceOnUse" cx="50" cy="48" r="30">
+    <radialGradient id={`${ID}-spot`} gradientUnits="userSpaceOnUse" cx="50" cy="52" r="34">
       <stop offset="0" stopColor="#fff" />
       <stop offset="0.5" stopColor="#888" />
       <stop offset="1" stopColor="#000" />
@@ -587,8 +587,8 @@ function paintLight(root: HTMLElement | null, f: HoloFrame) {
     g.setAttribute("transform", bandTransform(BANDS[Number(g.dataset.band)].off, f));
   });
   // The pointer's place on the menorah, in viewBox units
-  const cx = (50 + f.x * 44).toFixed(2);
-  const cy = (48 + f.y * 46).toFixed(2);
+  const cx = (50 + f.x * 38).toFixed(2);
+  const cy = (52 + f.y * 38).toFixed(2);
   for (const id of ["glare", "spot"]) {
     set(`#${ID}-${id}`, "cx", cx);
     set(`#${ID}-${id}`, "cy", cy);
@@ -648,7 +648,7 @@ const TiltBox = styled.div`
 
   .holo-iris {
     mix-blend-mode: color-dodge;
-    opacity: calc(var(--holo-active, 0) * 0.6);
+    opacity: calc(var(--holo-active, 0) * 0.65);
   }
 
   .holo-foil {
