@@ -3,8 +3,10 @@ import {
   Autocomplete,
   Box,
   Button,
+  FormControl,
   InputAdornment,
-  TextField,
+  InputLabel,
+  OutlinedInput,
 } from "@mui/material";
 import {
   City,
@@ -55,24 +57,25 @@ export const LocationPicker: FC<{
           // The first Escape closes the list, the next one the picker
           if (e.key === "Escape" && !listShown) onCancel();
         }}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            label="City"
-            placeholder="Search for a city"
-            autoFocus
-            slotProps={{
-              ...params.slotProps,
-              input: {
-                ...params.slotProps.input,
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
+        // An outlined field built from its parts: TextField would also bundle
+        // every Select and input variant
+        renderInput={({ id, disabled, fullWidth, size, slotProps }) => (
+          <FormControl fullWidth={fullWidth} disabled={disabled} size={size}>
+            <InputLabel {...slotProps.inputLabel}>City</InputLabel>
+            <OutlinedInput
+              id={id}
+              {...slotProps.input}
+              inputProps={slotProps.htmlInput}
+              label="City"
+              placeholder="Search for a city"
+              autoFocus
+              startAdornment={
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              }
+            />
+          </FormControl>
         )}
       />
       <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1 }}>
