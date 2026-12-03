@@ -37,7 +37,7 @@ export const LocationPicker: FC<{
   }, []);
 
   return (
-    <Box ref={ref} sx={{ scrollMarginTop: 96, maxWidth: 360, mx: "auto", mt: 2, mb: 1, textAlign: "left" }}>
+    <Box ref={ref} sx={{ scrollMarginTop: 96, maxWidth: 400, mx: "auto", mt: 2.5, textAlign: "left" }}>
       <Autocomplete<City>
         options={results}
         // searchCities already filtered and ranked them
@@ -83,7 +83,7 @@ export const LocationPicker: FC<{
           </FormControl>
         )}
       />
-      <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1 }}>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1, mr: -1.5 }}>
         <Button onClick={onCancel}>Cancel</Button>
       </Box>
     </Box>

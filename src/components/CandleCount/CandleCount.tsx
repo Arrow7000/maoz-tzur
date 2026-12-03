@@ -1,4 +1,4 @@
-import React, { FC, ReactNode, useMemo, useState } from "react";
+import React, { FC, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 import {
   ChanukahInfo,
@@ -86,16 +86,26 @@ const LocationCard: FC<{ children: ReactNode }> = ({ children }) => (
   </Paper>
 );
 
-/** A row of buttons, wrapping on narrow screens */
-const Actions: FC<{ children: ReactNode }> = ({ children }) => (
-  <Stack
-    direction="row"
-    useFlexGap
-    sx={{ flexWrap: "wrap", justifyContent: "center", columnGap: 0.5, rowGap: 0.5, mt: 1.5 }}
-  >
-    {children}
-  </Stack>
-);
+/** A row of buttons, wrapping on narrow screens (hidden while picking a city) */
+const Actions: FC<{ children: ReactNode; hidden?: boolean }> = ({
+  children,
+  hidden,
+}) =>
+  hidden ? null : (
+    <Stack
+      direction="row"
+      useFlexGap
+      sx={{
+        flexWrap: "wrap",
+        justifyContent: "center",
+        columnGap: 0.5,
+        rowGap: 0.5,
+        mt: 1.5,
+      }}
+    >
+      {children}
+    </Stack>
+  );
 
 interface CandleCountProps {
   today: Date;
@@ -182,7 +192,15 @@ const LightingTimeInfo: FC<{ today: Date; location: UseLocation }> = ({
   today,
   location: { state, requestBrowserLocation, setLocation, resetLocation },
 }) => {
+  // While picking, the city field replaces the buttons; afterwards focus
+  // goes back to "Choose a city"
   const [picking, setPicking] = useState(false);
+  const wasPicking = useRef(false);
+  const chooseRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!picking && wasPicking.current) chooseRef.current?.focus();
+    wasPicking.current = picking;
+  }, [picking]);
   const { location, browser } = state;
 
   const picker = picking && (
@@ -203,11 +221,7 @@ const LightingTimeInfo: FC<{ today: Date; location: UseLocation }> = ({
     ) : null;
 
   const chooseCity = (
-    <Button
-      startIcon={<SearchIcon />}
-      onClick={() => setPicking((open) => !open)}
-      aria-expanded={picking}
-    >
+    <Button ref={chooseRef} startIcon={<SearchIcon />} onClick={() => setPicking(true)}>
       Choose a city
     </Button>
   );
@@ -219,7 +233,7 @@ const LightingTimeInfo: FC<{ today: Date; location: UseLocation }> = ({
           Where are you lighting?
         </Typography>
         <Note>We'll show tonight's lighting time.</Note>
-        <Actions>
+        <Actions hidden={picking}>
           <Button
             variant="contained"
             startIcon={<MyLocationIcon />}
@@ -243,7 +257,7 @@ const LightingTimeInfo: FC<{ today: Date; location: UseLocation }> = ({
       <LocationCard>
         <LocatedTime today={today} location={location} />
         <Note>{sourceNote[location.source]}</Note>
-        <Actions>
+        <Actions hidden={picking}>
           {location.source !== "browser" && browser.status !== "locating" && (
             <Button startIcon={<MyLocationIcon />} onClick={requestBrowserLocation}>
               Use my location
