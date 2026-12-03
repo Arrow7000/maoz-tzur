@@ -1,7 +1,7 @@
 import React from "react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Light, lightingOrder, Menorah } from "./Menorah";
+import { Light, lightingOrder, lightingTimes, Menorah } from "./Menorah";
 
 /** The lights that are lit, as their `data-light` values */
 function litLights(container: HTMLElement): string[] {
@@ -28,25 +28,39 @@ afterEach(() => {
 describe("lightingOrder", () => {
   // Positions are 0 (leftmost) to 7 (rightmost)
   it.each([
-    [1, ["shamash", 7]],
-    [2, ["shamash", 6, 7]],
-    [3, ["shamash", 5, 6, 7]],
-    [8, ["shamash", 0, 1, 2, 3, 4, 5, 6, 7]],
+    [1, [7, "shamash"]],
+    [2, [6, 7, "shamash"]],
+    [3, [5, 6, 7, "shamash"]],
+    [8, [0, 1, 2, 3, 4, 5, 6, 7, "shamash"]],
   ] as [number, Light[]][])(
-    "night %i: shamash, then the newest (leftmost) candle rightwards",
+    "night %i: the newest (leftmost) candle rightwards, then the shamash",
     (night, expected) => {
       expect(lightingOrder(night)).toEqual(expected);
     }
   );
 
-  it("lights the N rightmost candles on every night", () => {
+  it("lights the N rightmost candles on every night, shamash last", () => {
     for (let night = 1; night <= 8; night++) {
-      const [first, ...candles] = lightingOrder(night);
-      expect(first).toBe("shamash");
+      const order = lightingOrder(night);
+      const candles = order.slice(0, -1);
+      expect(order[order.length - 1]).toBe("shamash");
       expect(candles).toHaveLength(night);
       expect(candles[candles.length - 1]).toBe(7);
       candles.forEach((c, i) => expect(c).toBe(8 - night + i));
     }
+  });
+
+  it("pauses noticeably longer before the shamash than between candles", () => {
+    for (let night = 1; night <= 8; night++) {
+      const times = lightingTimes(night);
+      const gaps = times.slice(1).map((t, i) => t - times[i]);
+      const shamashGap = times[times.length - 1] - times[times.length - 2];
+      const candleGaps = gaps.slice(0, -1);
+      expect(shamashGap).toBeGreaterThanOrEqual(700);
+      expect(shamashGap).toBeLessThanOrEqual(900);
+      candleGaps.forEach((g) => expect(g).toBeLessThan(shamashGap));
+    }
+    expect(lightingTimes(null)).toEqual([]);
   });
 
   it("lights nothing when it isn't a night of Chanukah", () => {
@@ -60,7 +74,7 @@ describe("Menorah", () => {
   beforeEach(() => mockReducedMotion(false));
 
   it.each([1, 4, 8])(
-    "night %i lights the shamash, then each candle left to right",
+    "night %i lights each candle left to right, then the shamash",
     (night) => {
       vi.useFakeTimers();
       const { container } = render(<Menorah night={night} nusach="ashkenaz" />);
@@ -90,6 +104,30 @@ describe("Menorah", () => {
     mockReducedMotion(true);
     const { container } = render(<Menorah night={3} nusach="ashkenaz" />);
     expect(litLights(container)).toEqual(["5", "6", "7", "shamash"]);
+  });
+
+  it("calls onAllLit only after the shamash, the last light, is lit", () => {
+    vi.useFakeTimers();
+    const onAllLit = vi.fn();
+    const { container } = render(
+      <Menorah night={8} nusach="ashkenaz" onAllLit={onAllLit} />
+    );
+    const times = lightingTimes(8);
+    act(() => {
+      vi.advanceTimersByTime(times[times.length - 2] + 10);
+    });
+    // Every candle is lit, but not yet the shamash
+    expect(litLights(container)).not.toContain("shamash");
+    expect(litLights(container)).toHaveLength(8);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(onAllLit).not.toHaveBeenCalled();
+    expect(litLights(container)).toContain("shamash");
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(onAllLit).toHaveBeenCalledTimes(1);
   });
 
   it("shows unlit candles when no candles are lit tonight", () => {

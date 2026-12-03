@@ -10,21 +10,36 @@ import { useTilt } from "../hooks/useTilt";
 export type Light = "shamash" | number;
 
 /**
- * The order tonight's lights are lit in: the shamash first, then the newest
- * candle (leftmost lit), moving rightwards. Candles are added from the right,
- * so night N uses the N rightmost holders. Empty when there's no night.
+ * The order tonight's lights are lit in: the newest candle (leftmost lit)
+ * first, moving rightwards, and the shamash last, after a pause. Candles are
+ * added from the right, so night N uses the N rightmost holders. Empty when
+ * there's no night.
  */
 export function lightingOrder(night: number | null): Light[] {
   if (night === null || !Number.isInteger(night) || night < 1 || night > 8) {
     return [];
   }
   const candles = Array.from({ length: night }, (_, i) => 8 - night + i);
-  return ["shamash", ...candles];
+  return [...candles, "shamash"];
 }
 
-/** Delay before the shamash lights, then the gap between each candle (ms) */
+/** Delay before the first candle lights, then the gap between each candle (ms) */
 const FIRST_LIGHT_DELAY = 450;
 const LIGHT_INTERVAL = 350;
+/**
+ * The longer pause after the last candle before the shamash lights, so it
+ * reads as a different kind of light rather than one more candle (ms)
+ */
+const SHAMASH_PAUSE = 800;
+
+/** When each of `lightingOrder(night)` lights, in ms after load */
+export function lightingTimes(night: number | null): number[] {
+  return lightingOrder(night).map((light, i) =>
+    light === "shamash"
+      ? FIRST_LIGHT_DELAY + (i - 1) * LIGHT_INTERVAL + SHAMASH_PAUSE
+      : FIRST_LIGHT_DELAY + i * LIGHT_INTERVAL
+  );
+}
 
 /**
  * How many of `lightingOrder(night)` are lit so far. Steps through them one by
@@ -40,11 +55,8 @@ function useLitCount(night: number | null, reducedMotion: boolean): number {
       return;
     }
     setLitCount(0);
-    const timers = Array.from({ length: total }, (_, i) =>
-      setTimeout(
-        () => setLitCount(i + 1),
-        FIRST_LIGHT_DELAY + i * LIGHT_INTERVAL
-      )
+    const timers = lightingTimes(night).map((ms, i) =>
+      setTimeout(() => setLitCount(i + 1), ms)
     );
     return () => timers.forEach(clearTimeout);
   }, [night, total, reducedMotion]);
@@ -469,8 +481,8 @@ interface MenorahProps {
   night: number | null;
   nusach: Nusach;
   /**
-   * Called once tonight's lights have all been lit and their flames have
-   * flared up, with where the menorah is on screen
+   * Called once tonight's lights have all been lit (the shamash last) and
+   * their flames have flared up, with where the menorah is on screen
    */
   onAllLit?: (rect: DOMRect | undefined) => void;
   /** Neon disco style (an easter egg) */
