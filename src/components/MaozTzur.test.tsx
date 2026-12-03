@@ -401,7 +401,7 @@ describe("text options", () => {
   it("shows Psalm 30 only for Sefaradi and Edot HaMizrach", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
-    const titles = () => [...document.querySelectorAll(".Section h3")].map((h) => h.textContent);
+    const titles = () => [...document.querySelectorAll(".Section h2")].map((h) => h.textContent);
     expect(titles()).not.toContain("Mizmor Shir Chanukat HaBayit");
     await openSelector();
     for (const [name, shown] of [

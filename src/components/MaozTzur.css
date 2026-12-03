@@ -1,6 +1,8 @@
 .MaozTzur {
     margin: 0;
     padding: 0;
+    /* The glow is wider than a phone; clip it without making a scroll box */
+    overflow-x: clip;
 }
 
 .MaozTzur__inner {

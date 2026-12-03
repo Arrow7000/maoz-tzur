@@ -1,92 +1,115 @@
+/*
+ * The texts, set like a printed siddur page: no boxes, a reading measure,
+ * rubrics (instructions) in italic, the Hebrew as the hero, and each
+ * paragraph's transliteration and English directly under it.
+ */
+
 .Section {
-    margin-bottom: 56px;
+    max-width: 38rem;
+    margin: 0 auto 72px;
+    padding: 0 24px;
 }
 
-.title {
+.Section__header {
     text-align: center;
+    margin-bottom: 28px;
 }
 
-.Section .title {
-    padding: 0 16px;
-    margin-bottom: 20px;
+.Section__flame {
+    display: block;
+    width: 10px;
+    height: 17px;
+    margin: 0 auto 14px;
+    fill: var(--mui-palette-primary-main);
+    opacity: 0.85;
 }
 
-.Section h3 {
-    margin: 0 0 4px;
+.Section__title {
+    margin: 0;
     font-family: var(--font-serif);
     font-size: var(--type-title);
     font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: 0.01em;
-    color: var(--mui-palette-primary-light);
+    line-height: 1.15;
+    color: var(--mui-palette-text-primary);
+    text-wrap: balance;
 }
 
-.Section h4 {
-    margin: 0;
-    font-size: var(--type-body);
-    line-height: 1.5;
-    color: var(--mui-palette-text-secondary);
-}
-
-/* An instruction above a text, e.g. when to say Shehecheyanu */
-.title--text {
-    margin: 1.5em 0 0;
+/* What the text is for: the siddur's rubric, in italic brass */
+.Section__rubric {
+    margin: 8px auto 0;
+    max-width: 26em;
     font-size: var(--type-body);
     font-style: italic;
-    line-height: 1.5;
-    color: var(--mui-palette-text-secondary);
+    line-height: 1.4;
+    color: var(--mui-palette-primary-main);
+    text-wrap: balance;
+}
+
+/* An instruction above one text, e.g. when to say Shehecheyanu */
+.Subsection__rubric {
+    margin: 0 auto 4px;
+    padding-top: 12px;
+    max-width: 26em;
+    text-align: center;
+    font-size: var(--type-caption);
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--mui-palette-primary-main);
+}
+
+.paragraph + .paragraph,
+.Subsection + .Subsection {
+    margin-top: 28px;
 }
 
 .text {
-    text-align: justify;
-    margin-top: 1em;
-    margin-bottom: 1em;
-}
-
-.text__area {
-    background-color: var(--mui-palette-background-paper);
-    padding: 8px 16px;
-    transition: background-color .1s, border-color .1s, color .1s;
+    margin: 0;
 }
 
 .hebrew {
     font-family: var(--font-hebrew);
     font-size: var(--type-liturgy);
-    line-height: 1.5;
+    line-height: 1.8;
     direction: rtl;
+    text-align: right;
+    color: var(--mui-palette-text-primary);
 }
 
-/* Transliteration / English under each Hebrew paragraph */
+/* Transliteration and English: a gloss under each Hebrew paragraph */
 .extra {
-    font-size: var(--type-body);
-    line-height: 1.55;
+    font-size: var(--type-gloss);
+    line-height: 1.5;
     direction: ltr;
     text-align: left;
-    color: var(--mui-palette-text-secondary);
-    margin-top: -0.4em;
+    text-wrap: pretty;
+}
+
+.hebrew + .extra {
+    margin-top: 10px;
 }
 
 .extra + .extra {
-    margin-top: 0;
+    margin-top: 6px;
 }
 
 .extra--transliteration {
     font-style: italic;
+    color: var(--mui-palette-text-primary);
+    opacity: 0.85;
 }
 
 .extra--english {
-    font-family: var(--font-serif);
-    font-size: 1.0625rem;
+    color: var(--mui-palette-text-secondary);
 }
 
 /* A short caveat under a text, e.g. not yet checked for this nusach */
 .note {
+    margin: 10px 0 0;
     font-size: var(--type-caption);
     font-style: italic;
     line-height: 1.5;
     text-align: left;
     color: var(--mui-palette-text-secondary);
-    margin: -0.4em 0 1em;
 }
 
 /* First-night-only text (Shehecheyanu) on later nights: still readable */
@@ -95,34 +118,43 @@
 }
 
 .Subsection--dimmed {
-    opacity: 0.4;
+    opacity: 0.42;
 }
 
 @media (min-width: 600px) {
     .Section {
-        margin-bottom: 120px;
+        max-width: 42rem;
+        margin-bottom: 112px;
     }
-    .Section h3 {
+    .Section__header {
+        margin-bottom: 40px;
+    }
+    .Section__title {
         font-size: var(--type-title-wide);
     }
-    .Section h4,
-    .title--text {
+    .Section__rubric {
         font-size: var(--type-lead);
+    }
+    .Subsection__rubric {
+        font-size: var(--type-body);
     }
     .hebrew {
         font-size: var(--type-liturgy-wide);
     }
     .extra {
-        font-size: var(--type-lead);
+        font-size: var(--type-gloss-wide);
     }
-    .extra--english {
-        font-size: 1.3125rem;
+    .paragraph + .paragraph,
+    .Subsection + .Subsection {
+        margin-top: 36px;
     }
     .note {
-        font-size: var(--type-small);
+        font-size: var(--type-body);
     }
-    .text__area {
-        border-radius: var(--mui-shape-borderRadius);
-        padding: 16px 50px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Subsection {
+        transition: none;
     }
 }

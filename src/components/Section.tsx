@@ -22,12 +22,13 @@ function Section({ section, nusach, languages, firstNightPassed }: Props) {
   const { title, subtitle, content } = section;
 
   return (
-    <div className="Section">
-      <div className="title">
-        {title && <h3>{title}</h3>}
-        {subtitle && <h4>{subtitle}</h4>}
-      </div>
-      <div className="text__area">
+    <section className="Section">
+      <header className="Section__header">
+        <Flame />
+        {title && <h2 className="Section__title">{title}</h2>}
+        {subtitle && <p className="Section__rubric">{subtitle}</p>}
+      </header>
+      <div className="Section__text">
         {content.map((item, i) => {
           const variant = textFor(item, nusach);
           const dimmed = !!item.firstNightOnly && !!firstNightPassed;
@@ -40,9 +41,7 @@ function Section({ section, nusach, languages, firstNightPassed }: Props) {
               data-first-night-only={item.firstNightOnly ? "" : undefined}
               data-dimmed={dimmed ? "" : undefined}
             >
-              {item.title ? (
-                <h6 className="title title--text">{item.title}</h6>
-              ) : null}
+              {item.title ? <p className="Subsection__rubric">{item.title}</p> : null}
               {variant.hebrew.map((hebrew, j) => (
                 <div key={j} className="paragraph">
                   <p className="text hebrew" lang="he">
@@ -72,8 +71,15 @@ function Section({ section, nusach, languages, firstNightPassed }: Props) {
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }
+
+/** A small brass flame, the fleuron that opens each section */
+const Flame = () => (
+  <svg className="Section__flame" viewBox="0 0 12 20" aria-hidden="true">
+    <path d="M6 1C4 5.5 1.5 8.6 1.5 12.6 1.5 16 3.6 18.6 6 18.6s4.5-2.6 4.5-6C10.5 8.6 8 5.5 6 1Z" />
+  </svg>
+);
 
 export default Section;
