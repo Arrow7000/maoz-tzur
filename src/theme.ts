@@ -329,19 +329,20 @@ export const theme = createTheme({
         sizeMedium: { width: 40, height: 40, padding: 8 },
       },
     },
-    // M3 FAB, primary container colours (round, as the site's opener)
+    // M3 FAB in its primary colour mapping (brass, like the menorah; the
+    // primary-container mapping read as khaki on navy). Round, as the site's opener
     MuiFab: {
       styleOverrides: {
         root: {
-          backgroundColor: m3.primaryContainer,
-          color: m3.onPrimaryContainer,
+          backgroundColor: m3.primary,
+          color: m3.onPrimary,
           boxShadow: elevation[3],
           "&:hover": {
-            backgroundColor: withLayer(m3.primaryContainer, m3.onPrimaryContainer, stateLayer.hover),
+            backgroundColor: withLayer(m3.primary, m3.onPrimary, stateLayer.hover),
             boxShadow: elevation[4],
           },
           "&.Mui-focusVisible": {
-            backgroundColor: withLayer(m3.primaryContainer, m3.onPrimaryContainer, stateLayer.focus),
+            backgroundColor: withLayer(m3.primary, m3.onPrimary, stateLayer.focus),
             boxShadow: elevation[3],
           },
           "&:active": { boxShadow: elevation[3] },
