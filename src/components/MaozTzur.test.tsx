@@ -264,7 +264,7 @@ describe("Shehecheyanu", () => {
     await renderApp();
     const el = shehecheyanu();
     expect(el.textContent).toContain(
-      "This blessing is only said on the first night:"
+      "This blessing is only said on the first night you light:"
     );
     expect(el.hasAttribute("data-dimmed")).toBe(dimmed);
     expect(el.classList.contains("Subsection--dimmed")).toBe(dimmed);

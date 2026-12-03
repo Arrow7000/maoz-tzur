@@ -34,3 +34,15 @@
         width: 960px;
     }
 }
+.MaozTzur__textsNote {
+    text-align: center;
+    font-size: 0.85rem;
+    opacity: 0.7;
+    margin: 2em auto 1em;
+    padding: 0 15px;
+    max-width: 30em;
+}
+
+.MaozTzur__textsNote a {
+    color: inherit;
+}

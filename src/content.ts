@@ -153,7 +153,7 @@ export const content: ContentSection[] = [
         }
       }),
       subsection({
-        title: "This blessing is only said on the first night:",
+        title: "This blessing is only said on the first night you light:",
         firstNightOnly: true,
         variants: {
           all: {
