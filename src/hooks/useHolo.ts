@@ -69,7 +69,8 @@ export function gyroToTilt(
 }
 
 type Permission = () => Promise<"granted" | "denied">;
-const iosPermission = (): Permission | undefined =>
+/** How to ask to read the phone's tilt, where it has to be asked (iOS) */
+const askPermission = (): Permission | undefined =>
   typeof DeviceOrientationEvent !== "undefined" &&
   typeof (DeviceOrientationEvent as unknown as { requestPermission?: Permission })
     .requestPermission === "function"
@@ -185,10 +186,8 @@ export function useHolo(enabled: boolean, paint: (frame: HoloFrame) => void) {
       });
       observer.observe(ref.current);
     }
-    // iOS asks first (see onClick); everyone else just gets readings
-    if (!iosPermission()) {
-      window.addEventListener("deviceorientation", onDeviceOrientation);
-    }
+    // Most phones just send readings; iOS only once asked (see onClick)
+    window.addEventListener("deviceorientation", onDeviceOrientation);
     return () => {
       observer?.disconnect();
       window.removeEventListener("deviceorientation", onDeviceOrientation);
@@ -252,8 +251,8 @@ export function useHolo(enabled: boolean, paint: (frame: HoloFrame) => void) {
   /** iOS only lets a tap ask to read the phone's tilt */
   const onClick = useCallback(() => {
     const s = state.current;
-    const ask = iosPermission();
-    if (!ask || s.askedPermission) return;
+    const ask = askPermission();
+    if (!ask || s.askedPermission || s.gyro) return;
     s.askedPermission = true;
     ask
       .call(DeviceOrientationEvent)
