@@ -13,28 +13,28 @@
 
 .Section h3 {
     margin: 0 0 4px;
-    font-family: var(--font-serif);
-    font-size: var(--type-title);
+    font-family: var(--font-ui);
+    font-size: var(--md-sys-typescale-headline-small-size);
     font-weight: 500;
     line-height: 1.25;
     letter-spacing: 0.01em;
-    color: var(--mui-palette-primary-light);
+    color: var(--md-sys-color-on-surface);
 }
 
 .Section h4 {
     margin: 0;
-    font-size: var(--type-body);
+    font-size: 1rem;
     line-height: 1.5;
-    color: var(--mui-palette-text-secondary);
+    color: var(--md-sys-color-on-surface-variant);
 }
 
 /* An instruction above a text, e.g. when to say Shehecheyanu */
 .title--text {
     margin: 1.5em 0 0;
-    font-size: var(--type-body);
+    font-size: 1rem;
     font-style: italic;
     line-height: 1.5;
-    color: var(--mui-palette-text-secondary);
+    color: var(--md-sys-color-on-surface-variant);
 }
 
 .text {
@@ -44,25 +44,25 @@
 }
 
 .text__area {
-    background-color: var(--mui-palette-background-paper);
+    background-color: var(--md-sys-color-surface-container-low);
     padding: 8px 16px;
     transition: background-color .1s, border-color .1s, color .1s;
 }
 
 .hebrew {
     font-family: var(--font-hebrew);
-    font-size: var(--type-liturgy);
+    font-size: 1.6rem;
     line-height: 1.5;
     direction: rtl;
 }
 
 /* Transliteration / English under each Hebrew paragraph */
 .extra {
-    font-size: var(--type-body);
+    font-size: 1rem;
     line-height: 1.55;
     direction: ltr;
     text-align: left;
-    color: var(--mui-palette-text-secondary);
+    color: var(--md-sys-color-on-surface-variant);
     margin-top: -0.4em;
 }
 
@@ -75,17 +75,17 @@
 }
 
 .extra--english {
-    font-family: var(--font-serif);
+    font-family: var(--font-ui);
     font-size: 1.0625rem;
 }
 
 /* A short caveat under a text, e.g. not yet checked for this nusach */
 .note {
-    font-size: var(--type-caption);
+    font-size: 0.8125rem;
     font-style: italic;
     line-height: 1.5;
     text-align: left;
-    color: var(--mui-palette-text-secondary);
+    color: var(--md-sys-color-on-surface-variant);
     margin: -0.4em 0 1em;
 }
 
@@ -103,23 +103,23 @@
         margin-bottom: 120px;
     }
     .Section h3 {
-        font-size: var(--type-title-wide);
+        font-size: var(--md-sys-typescale-headline-medium-size);
     }
     .Section h4,
     .title--text {
-        font-size: var(--type-lead);
+        font-size: 1.125rem;
     }
     .hebrew {
-        font-size: var(--type-liturgy-wide);
+        font-size: 2.2rem;
     }
     .extra {
-        font-size: var(--type-lead);
+        font-size: 1.125rem;
     }
     .extra--english {
         font-size: 1.3125rem;
     }
     .note {
-        font-size: var(--type-small);
+        font-size: 0.875rem;
     }
     .text__area {
         border-radius: var(--mui-shape-borderRadius);

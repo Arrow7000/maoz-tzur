@@ -6,14 +6,10 @@ import { MaozTzur } from "./components/MaozTzur";
 import { init } from "@sentry/browser";
 import { theme } from "./theme";
 import "./global.css";
-// Self-hosted fonts: only the weights used. Each file covers a script subset
-// (unicode-range), so browsers fetch just the ones the page needs.
-import "@fontsource/source-sans-3/400.css";
-import "@fontsource/source-sans-3/400-italic.css";
-import "@fontsource/source-sans-3/600.css";
-import "@fontsource/frank-ruhl-libre/400.css";
-import "@fontsource/frank-ruhl-libre/500.css";
-import "@fontsource/frank-ruhl-libre/700.css"; // bold Hebrew: dreidel, toasts
+// Self-hosted Google Sans Flex (OFL), weight axis only. Each file covers a
+// script subset (unicode-range), so browsers fetch just the ones the page needs.
+// The Hebrew (Culmus Shofar) is declared in global.css.
+import "@fontsource-variable/google-sans-flex/wght.css";
 
 init({ dsn: "https://12b71bb4693b4815b620c1c086ebfc12@sentry.io/1862259" });
 

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Box, Button, Chip, Paper, TextField } from "@mui/material";
-import { navy } from "../../theme";
+import { m3 } from "../../theme";
 import { getChanukahInfo } from "../../chanukah";
 import { addDays, DayKey, firstNightOfChanukah, toDayKey } from "../simulatedDate";
 
@@ -82,7 +82,7 @@ export function DevDatePanel({ now, simulated, setDay, replayFinale }: Props) {
             flexWrap: "wrap",
             alignItems: "center",
             gap: 0.5,
-            bgcolor: navy.raised,
+            bgcolor: m3.surfaceContainerHigh,
             "& .MuiButton-root": { minHeight: 32, fontSize: 12, px: 1.25 },
           }}
         >

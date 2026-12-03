@@ -88,11 +88,11 @@ export function Toast({ toast }: { toast: ShownToast | null }) {
                   lang={shown.lang}
                   dir="auto"
                   sx={{
-                    fontSize: typeScale.lead,
+                    fontSize: typeScale.bodyLarge.fontSize,
                     fontWeight: 600,
                     "&:lang(he)": {
                       fontFamily: "var(--font-hebrew)",
-                      fontSize: typeScale.liturgy,
+                      fontSize: "1.5rem",
                       fontWeight: 700,
                       lineHeight: 1.2,
                     },
@@ -101,7 +101,7 @@ export function Toast({ toast }: { toast: ShownToast | null }) {
                   {shown.text}
                 </Box>
                 {shown.detail && (
-                  <Box component="span" sx={{ fontSize: typeScale.small, opacity: 0.8 }}>
+                  <Box component="span" sx={{ fontSize: typeScale.bodyMedium.fontSize, opacity: 0.8 }}>
                     {shown.detail}
                   </Box>
                 )}

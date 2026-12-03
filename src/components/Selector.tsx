@@ -15,7 +15,7 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { CheckIcon, CloseIcon, TuneIcon } from "./icons";
-import { outline, radius } from "../theme";
+import { m3, shape } from "../theme";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 export interface LanguageToggle {
@@ -97,8 +97,8 @@ export function Selector(props: Props) {
             "aria-modal": true,
             "aria-labelledby": headingId,
             sx: {
-              borderTopLeftRadius: radius.large,
-              borderTopRightRadius: radius.large,
+              borderTopLeftRadius: shape.extraLarge,
+              borderTopRightRadius: shape.extraLarge,
               px: 3,
               pt: 1.5,
               pb: `calc(${theme.spacing(3)} + env(safe-area-inset-bottom))`,
@@ -115,7 +115,7 @@ export function Selector(props: Props) {
             mx: "auto",
             mb: 1,
             borderRadius: 2,
-            bgcolor: outline,
+            bgcolor: m3.outline,
           }}
         />
         {panel}
