@@ -33,7 +33,7 @@
 }
 
 .Toast__text:lang(he) {
-    font-family: 'shofar', 'david_clm', 'Alef', serif;
+    font-family: var(--font-hebrew);
     font-size: 26px;
 }
 

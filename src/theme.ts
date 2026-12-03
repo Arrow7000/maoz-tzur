@@ -1,0 +1,120 @@
+import { createTheme } from "@mui/material/styles";
+
+/**
+ * The site's design tokens: a dark navy page, cream text and brass accents
+ * taken from the menorah's gradients (see Menorah.tsx).
+ *
+ * `cssVariables` puts the palette on :root as `--mui-palette-*`, so plain CSS
+ * files can use the same colours, e.g. `var(--mui-palette-primary-main)`.
+ */
+
+export const navy = {
+  /** The page */
+  deep: "#000011",
+  /** Panels and text areas */
+  panel: "#222233",
+  /** Hovered or raised surfaces on a panel */
+  raised: "#2e2e44",
+};
+
+export const cream = "#ddddc8";
+
+/** From the menorah's brass gradients */
+export const brass = {
+  light: "#f0e2b6",
+  main: "#c8ac6c",
+  dark: "#8f7543",
+  /** Dark text on brass */
+  ink: "#1a1408",
+};
+
+export const fonts = {
+  /** Buttons, notes, transliteration and other UI */
+  ui: '"Open Sans", "Segoe UI", system-ui, -apple-system, sans-serif',
+  /** Headings and the English translation */
+  serif: '"Open Sans", Georgia, "Times New Roman", serif',
+  /** The Hebrew liturgy */
+  hebrew: '"shofar", "david_clm", "Alef", serif',
+};
+
+/**
+ * One type scale for the whole site. Titles and liturgy are larger on wider
+ * screens (`titleWide`, `liturgyWide`). Also on :root as `--type-*`, e.g.
+ * `var(--type-liturgy-wide)`.
+ */
+export const typeScale = {
+  caption: "0.8125rem", // 13px: overlines, footnotes
+  small: "0.875rem", // 14px: notes under the candle count
+  body: "1rem", // 16px
+  lead: "1.25rem", // 20px: the candle count lines
+  title: "1.75rem", // 28px: section titles
+  titleWide: "2.5rem", // 40px
+  liturgy: "1.6rem", // 25.6px: the Hebrew text
+  liturgyWide: "2.2rem", // 35.2px
+};
+
+export const theme = createTheme({
+  cssVariables: true,
+  palette: {
+    mode: "dark",
+    primary: {
+      light: brass.light,
+      main: brass.main,
+      dark: brass.dark,
+      contrastText: brass.ink,
+    },
+    secondary: {
+      main: cream,
+      contrastText: navy.panel,
+    },
+    background: {
+      default: navy.deep,
+      paper: navy.panel,
+    },
+    text: {
+      primary: cream,
+      secondary: "rgba(221, 221, 200, 0.72)",
+      disabled: "rgba(221, 221, 200, 0.45)",
+    },
+    divider: "rgba(221, 221, 200, 0.16)",
+  },
+  shape: {
+    borderRadius: 12,
+  },
+  spacing: 8,
+  typography: {
+    fontFamily: fonts.ui,
+    htmlFontSize: 16,
+    h1: { fontFamily: fonts.serif, fontWeight: 500, fontSize: typeScale.titleWide, lineHeight: 1.2 },
+    h2: { fontFamily: fonts.serif, fontWeight: 500, fontSize: typeScale.title, lineHeight: 1.25 },
+    h3: { fontWeight: 600, fontSize: typeScale.lead, lineHeight: 1.4 },
+    subtitle1: { fontSize: typeScale.body, lineHeight: 1.5 },
+    body1: { fontSize: typeScale.body, lineHeight: 1.5 },
+    body2: { fontSize: typeScale.small, lineHeight: 1.5 },
+    caption: { fontSize: typeScale.caption, lineHeight: 1.5 },
+    overline: {
+      fontSize: "0.6875rem",
+      fontWeight: 600,
+      letterSpacing: "0.08em",
+      lineHeight: 1.6,
+    },
+    button: { textTransform: "none", fontWeight: 600, letterSpacing: "0.01em" },
+  },
+  components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        ":root": {
+          "--font-ui": fonts.ui,
+          "--font-serif": fonts.serif,
+          "--font-hebrew": fonts.hebrew,
+          ...Object.fromEntries(
+            Object.entries(typeScale).map(([name, size]) => [
+              `--type-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+              size,
+            ])
+          ),
+        },
+      },
+    },
+  },
+});

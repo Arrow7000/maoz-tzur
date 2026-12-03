@@ -1,0 +1,122 @@
+/*
+ * Site-wide basics. MUI's CssBaseline (see index.tsx and theme.ts) does the
+ * reset and sets the page's colours and font; this is what's left of the old
+ * HTML5 Boilerplate main.css.
+ */
+
+html {
+    text-align: center;
+    -webkit-text-size-adjust: 100%;
+}
+
+/* CssBaseline's body1 line height is for UI text; the liturgy sets its own */
+body {
+    line-height: 1.4;
+}
+
+h4,
+h5,
+h6 {
+    font-weight: normal;
+}
+
+p {
+    margin-bottom: 0;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    margin: 0;
+}
+
+/* Hide only visually, but keep for screen readers */
+.visuallyhidden {
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+    white-space: nowrap;
+}
+
+/* Printing the texts: black on white, no decoration */
+@media print {
+    * {
+        background: transparent !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+}
+
+/* Culmus Hebrew fonts, self-hosted in public/fonts (moved from the old main.css) */
+
+@font-face {
+    font-family: 'shofar';
+    src: url('/fonts/shofarregular-webfont.woff') format('woff'), url('/fonts/shofarregular-webfont.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'shofar';
+    src: url('/fonts/shofarregularoblique-webfont.woff') format('woff'), url('/fonts/shofarregularoblique-webfont.ttf') format('truetype');
+    font-weight: normal;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'shofar';
+    src: url('/fonts/shofardemi-bold-webfont.woff') format('woff'), url('/fonts/shofardemi-bold-webfont.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'shofar';
+    src: url('/fonts/shofardemi-boldoblique-webfont.woff') format('woff'), url('/fonts/shofardemi-boldoblique-webfont.ttf') format('truetype');
+    font-weight: bold;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'david_clm';
+    src: url('/fonts/davidclm-medium-webfont.woff') format('woff'), url('/fonts/davidclm-medium-webfont.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'david_clm';
+    src: url('/fonts/davidclm-mediumitalic-webfont.woff') format('woff'), url('/fonts/davidclm-mediumitalic-webfont.ttf') format('truetype');
+    font-weight: normal;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'david_clm';
+    src: url('/fonts/davidclm-bold-webfont.woff') format('woff'), url('/fonts/davidclm-bold-webfont.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'david_clm';
+    src: url('/fonts/davidclm-bolditalic-webfont.woff') format('woff'), url('/fonts/davidclm-bolditalic-webfont.ttf') format('truetype');
+    font-weight: bold;
+    font-style: italic;
+    font-display: swap;
+}

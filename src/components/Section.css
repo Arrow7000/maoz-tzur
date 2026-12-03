@@ -24,7 +24,7 @@
 }
 
 .hebrew {
-    font-family: 'shofar', 'david_clm', 'Alef', serif;
+    font-family: var(--font-hebrew);
     direction: rtl;
 }
 
