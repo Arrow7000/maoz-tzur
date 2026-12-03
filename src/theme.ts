@@ -107,6 +107,12 @@ export const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
+        // Dark ink on brass: readable on cream, dimmed and secondary text alike
+        "::selection": {
+          backgroundColor: brass.main,
+          color: brass.ink,
+          textShadow: "none",
+        },
         ":root": {
           "--font-ui": fonts.ui,
           "--font-serif": fonts.serif,
