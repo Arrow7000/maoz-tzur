@@ -39,15 +39,21 @@
     padding: 8px 20px 24px;
 }
 
-/* An instruction above a text, e.g. when to say Shehecheyanu */
+/* An instruction above a text, e.g. when to say Shehecheyanu: set close to
+   the blessing it introduces */
 .title--text {
-    margin: 32px 0 0;
+    margin: 40px 0 0;
     text-align: center;
+    text-wrap: balance;
     font-size: var(--md-sys-typescale-title-small-size);
     line-height: var(--md-sys-typescale-title-small-line-height);
     letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
     font-weight: 500;
-    color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.title--text + .paragraph {
+    margin-top: 8px;
 }
 
 .paragraph {
@@ -63,8 +69,10 @@
     font-size: 1.6rem;
     line-height: 1.6;
     letter-spacing: 0;
-    word-spacing: 0.08em;
-    text-align: justify;
+    /* Ragged, not justified: justified Hebrew opens wide word gaps */
+    text-align: start;
+    /* Avoid a lone word on the last line */
+    text-wrap: pretty;
     direction: rtl;
 }
 
@@ -123,7 +131,11 @@
         font-size: var(--md-sys-typescale-headline-medium-size);
         line-height: var(--md-sys-typescale-headline-medium-line-height);
     }
+    /* A reading column: about 44em of the Latin text, so the English and
+       transliteration stay near 70 characters a line */
     .text__area {
+        max-width: 44rem;
+        margin: 0 auto;
         border-radius: 28px;
         padding: 16px 48px 40px;
     }
@@ -133,9 +145,6 @@
     .hebrew {
         font-size: 2.125rem;
         line-height: 1.55;
-        /* Avoid a lone word on the last line (on phones this would stretch
-           the justified lines too far) */
-        text-wrap: pretty;
     }
     .extra {
         font-size: 1.125rem;
