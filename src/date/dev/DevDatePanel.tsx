@@ -53,38 +53,22 @@ export function DevDatePanel({ now, simulated, setDay, replayFinale }: Props) {
       <Chip
         size="small"
         clickable
-        variant="outlined"
+        variant={simulated ? "filled" : "outlined"}
+        color={simulated ? "warning" : "default"}
         aria-expanded={open}
         title={simulated ? "Simulated date (dev only)" : "Date (dev only)"}
         onClick={() => setOpen((o) => !o)}
         label={
           <>
-            {simulated && (
-              // A brass dot: the date is simulated
-              <Box
-                component="span"
-                aria-label="Simulated"
-                sx={{
-                  display: "inline-block",
-                  width: 6,
-                  height: 6,
-                  mr: 0.75,
-                  mb: "1px",
-                  borderRadius: "50%",
-                  bgcolor: "primary.main",
-                }}
-              />
-            )}
+            {simulated && <b>SIM </b>}
             {readout(now)}
           </>
         }
         sx={{
-          height: 24,
+          height: 28,
           fontSize: 12,
-          color: "text.secondary",
-          bgcolor: "background.paper",
-          borderColor: "divider",
-          opacity: open ? 1 : 0.6,
+          bgcolor: simulated ? undefined : "background.paper",
+          opacity: simulated || open ? 1 : 0.7,
           "&:hover": { opacity: 1 },
         }}
       />

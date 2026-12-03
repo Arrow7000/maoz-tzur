@@ -339,10 +339,10 @@ const MenorahSvg = ({
 };
 
 const Stage = styled.div`
-  width: 196px;
+  width: 180px;
   max-width: 100%;
   margin: 0 auto;
-  padding: 28px 0 0;
+  padding: 16px 0 0;
   perspective: 500px;
   /* Horizontal drags tilt the menorah; vertical swipes still scroll */
   touch-action: pan-y;
@@ -350,7 +350,7 @@ const Stage = styled.div`
   -webkit-user-select: none;
 
   @media (min-width: 850px) {
-    width: 232px;
+    width: 210px;
   }
 `;
 

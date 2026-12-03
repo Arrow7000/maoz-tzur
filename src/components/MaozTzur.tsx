@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./MaozTzur.css";
-import { content, hasLanguage, sectionsFor, textFor } from "../content";
+import { content, hasLanguage, sectionsFor } from "../content";
 import { LanguageToggle, Selector } from "./Selector";
 import { CandleCount } from "./CandleCount/CandleCount";
 import { Menorah } from "./Menorah";
@@ -30,20 +30,6 @@ const languageOptions: { value: ExtraLanguage; label: string; key: string }[] =
     },
     { value: "english", label: "English", key: "showEnglish" },
   ];
-
-/** The first few words of the first text in a language, e.g. "Baruch atah Adonai…" */
-function sampleOf(
-  sections: ContentSection[],
-  nusach: Nusach,
-  language: ExtraLanguage
-): string | undefined {
-  for (const section of sections) {
-    for (const item of section.content) {
-      const first = textFor(item, nusach)[language]?.[0];
-      if (first) return first.split(/\s+/).slice(0, 6).join(" ").replace(/[,;:.]$/, "") + "…";
-    }
-  }
-}
 
 interface Props {
   /** The texts to show; tests can pass their own */
@@ -95,12 +81,7 @@ export function MaozTzur({ sections = content }: Props) {
   // Only offer languages that some shown text actually has
   const languageToggles: LanguageToggle[] = languageOptions
     .filter(({ value }) => hasLanguage(shownSections, value))
-    .map(({ value, label }) => ({
-      value,
-      label,
-      on: shownLanguages[value],
-      sample: sampleOf(shownSections, nusach, value),
-    }));
+    .map(({ value, label }) => ({ value, label, on: shownLanguages[value] }));
 
   const today = useNow();
   const chanukahInfo = useMemo(() => getChanukahInfo(today), [today]);
@@ -124,32 +105,21 @@ export function MaozTzur({ sections = content }: Props) {
   return (
     <section className="MaozTzur">
       <div className="MaozTzur__inner">
-        {/* The menorah lights the page: its glow grows with each night */}
-        <header
-          className="MaozTzur__hero"
-          style={
-            {
-              "--glow":
-                chanukahInfo.type === "night" ? 0.3 + (0.7 * chanukahInfo.night) / 8 : 0,
-            } as React.CSSProperties
-          }
-        >
-          <Menorah
-            // A new day (e.g. moved in the dev date panel) or a dev "Replay
-            // finale" relights it from scratch
-            key={`${toDayKey(today)}#${devNow.replay}`}
-            night={chanukahInfo.type === "night" ? chanukahInfo.night : null}
-            nusach={nusach}
-            onAllLit={onAllLit}
-            disco={disco}
-            onShamashTap={onShamashTap}
-          />
-          <CandleCount
-            today={today}
-            info={chanukahInfo}
-            location={location}
-          />
-        </header>
+        <Menorah
+          // A new day (e.g. moved in the dev date panel) or a dev "Replay
+          // finale" relights it from scratch
+          key={`${toDayKey(today)}#${devNow.replay}`}
+          night={chanukahInfo.type === "night" ? chanukahInfo.night : null}
+          nusach={nusach}
+          onAllLit={onAllLit}
+          disco={disco}
+          onShamashTap={onShamashTap}
+        />
+        <CandleCount
+          today={today}
+          info={chanukahInfo}
+          location={location}
+        />
         {shownSections.map((section) => (
           <Section
             key={section.title}

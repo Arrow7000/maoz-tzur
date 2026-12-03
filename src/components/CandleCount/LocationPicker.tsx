@@ -2,8 +2,10 @@ import React, { FC, useMemo, useState } from "react";
 import {
   Autocomplete,
   Box,
+  Button,
   FormControl,
   InputAdornment,
+  InputLabel,
   OutlinedInput,
 } from "@mui/material";
 import {
@@ -13,23 +15,16 @@ import {
   searchCities,
 } from "../../location/cities";
 import type { LocationInfo } from "../../location/types";
-import { MyLocationIcon, SearchIcon } from "../icons";
-import { InlineButton } from "../InlineButton";
+import { SearchIcon } from "../icons";
 
 const sameCity = (a: City, b: City) =>
   a.name === b.name && a.country === b.country;
 
-/**
- * Where the lighting time is for, opened in place under it: a city search
- * (the built-in list, no geocoding service, works offline), plus "Use my
- * location" and "Reset to automatic" when they'd change anything.
- */
+/** Search the built-in city list: no geocoding service, works offline */
 export const LocationPicker: FC<{
   onPick: (location: LocationInfo) => void;
   onCancel: VoidFunction;
-  onUseMyLocation?: VoidFunction;
-  onReset?: VoidFunction;
-}> = ({ onPick, onCancel, onUseMyLocation, onReset }) => {
+}> = ({ onPick, onCancel }) => {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const results = useMemo(() => searchCities(query), [query]);
@@ -37,36 +32,7 @@ export const LocationPicker: FC<{
   const listShown = open && query.trim() !== "";
 
   return (
-    <Box
-      sx={{
-        maxWidth: 340,
-        mx: "auto",
-        mt: 1,
-        textAlign: "left",
-        fontSize: "var(--type-caption)",
-      }}
-    >
-      {(onUseMyLocation || onReset) && (
-        <Box
-          sx={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            columnGap: 3,
-            px: 0.5,
-          }}
-        >
-          {onUseMyLocation && (
-            <InlineButton onClick={onUseMyLocation}>
-              <MyLocationIcon sx={{ fontSize: 18 }} />
-              Use my location
-            </InlineButton>
-          )}
-          {onReset && (
-            <InlineButton onClick={onReset}>Reset to automatic</InlineButton>
-          )}
-        </Box>
-      )}
+    <Box sx={{ maxWidth: 360, mx: "auto", mt: 2, textAlign: "left" }}>
       <Autocomplete<City>
         options={results}
         // searchCities already filtered and ranked them
@@ -95,22 +61,26 @@ export const LocationPicker: FC<{
         // every Select and input variant
         renderInput={({ id, disabled, fullWidth, size, slotProps }) => (
           <FormControl fullWidth={fullWidth} disabled={disabled} size={size}>
+            <InputLabel {...slotProps.inputLabel}>City</InputLabel>
             <OutlinedInput
               id={id}
               {...slotProps.input}
-              inputProps={{ ...slotProps.htmlInput, "aria-label": "City" }}
+              inputProps={slotProps.htmlInput}
+              label="City"
               placeholder="Search for a city"
               autoFocus
               startAdornment={
-                <InputAdornment position="start" sx={{ color: "primary.main" }}>
-                  <SearchIcon sx={{ fontSize: 20 }} />
+                <InputAdornment position="start">
+                  <SearchIcon />
                 </InputAdornment>
               }
-              sx={{ minHeight: 48, fontSize: "var(--type-body)" }}
             />
           </FormControl>
         )}
       />
+      <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1 }}>
+        <Button onClick={onCancel}>Cancel</Button>
+      </Box>
     </Box>
   );
 };

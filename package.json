@@ -16,8 +16,8 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@fontsource-variable/eb-garamond": "^5.3.0",
     "@fontsource/frank-ruhl-libre": "^5.3.0",
+    "@fontsource/source-sans-3": "^5.3.1",
     "@hebcal/core": "^6.17.1",
     "@mui/material": "^9.6.0",
     "@sentry/browser": "^11.0.0",

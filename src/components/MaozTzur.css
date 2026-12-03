@@ -1,53 +1,36 @@
 .MaozTzur {
     margin: 0;
     padding: 0;
-    /* The glow is wider than a phone; clip it without making a scroll box */
-    overflow-x: clip;
 }
 
 .MaozTzur__inner {
-    margin: 0 auto;
-    max-width: 960px;
+    margin: 0;
 }
 
-/* The menorah and tonight's sentence */
-.MaozTzur__hero {
-    position: relative;
-    isolation: isolate;
-    padding-bottom: 72px;
-}
 
-/*
- * Candlelight: a warm glow behind the flames, from faint on the first night
- * to full on the eighth (--glow, 0 to 1; 0 when no candles are lit). It never animates by itself.
- */
-.MaozTzur__hero::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    left: 50%;
-    top: -60px;
-    width: min(760px, 180vw);
-    height: 520px;
-    transform: translateX(-50%);
-    background: radial-gradient(
-        closest-side,
-        rgba(255, 196, 110, 0.16),
-        rgba(200, 150, 70, 0.06) 50%,
-        rgba(0, 0, 17, 0) 100%
-    );
-    opacity: var(--glow, 0);
-    pointer-events: none;
-}
+/* Larger than mobile */
 
 @media (min-width: 600px) {
-    .MaozTzur__hero {
-        padding-bottom: 96px;
+    .MaozTzur__inner {
+        margin: 0 20px 0;
     }
 }
 
+
+/* Larger than tablet */
+
 @media (min-width: 850px) {
     .MaozTzur__inner {
-        margin-top: 24px;
+        margin: 20px 10% 0;
+    }
+}
+
+
+/* Large desktop */
+
+@media (min-width: 1200px) {
+    .MaozTzur__inner {
+        margin: 50px auto 0;
+        width: 960px;
     }
 }

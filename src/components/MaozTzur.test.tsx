@@ -80,7 +80,7 @@ const click = (name: RegExp) =>
   });
 
 /** The floating button that opens the nusach / language panel */
-const opener = () => screen.getByRole("button", { name: "Nusach and languages" });
+const opener = () => screen.getByRole("button", { expanded: false });
 
 const openSelector = () =>
   act(async () => {
@@ -88,18 +88,13 @@ const openSelector = () =>
     fireEvent.click(opener());
   });
 
-/** Escape closes it */
+/** Escape closes it, and the page behind becomes reachable again */
 async function closeSelector() {
   await act(async () => {
-    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
   });
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 }
-
-const choose = (name: string | RegExp, role: "radio" | "checkbox" = "radio") =>
-  act(async () => {
-    fireEvent.click(screen.getByRole(role, { name }));
-  });
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -116,61 +111,40 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** The line under tonight's headline: what to do, and when */
-const lead = () =>
-  document.querySelector("h1 + p")?.textContent?.replace(/\s+/g, " ").trim();
-
-/** Opens the place options under the time (if there's a place yet) */
-const changePlace = () => click(/^Change place$/);
-
-/** "Use my location", from wherever it's offered */
-async function useMyLocation() {
-  if (!screen.queryByRole("button", { name: /use my location/i })) await changePlace();
-  await click(/use my location/i);
-}
-
 describe("without a location", () => {
   it("counts down to Chanukah", async () => {
     setToday("2026-12-02T12:00:00Z");
     await renderApp();
-    screen.getByRole("heading", { level: 1, name: "Chanukah starts in 2 days" });
-    expect(lead()).toBe("Light the first candle on Friday evening, 4 December");
-  });
-
-  it("says tomorrow the day before", async () => {
-    setToday("2026-12-03T12:00:00Z");
-    await renderApp();
-    screen.getByRole("heading", { level: 1, name: "Chanukah starts tomorrow night" });
+    screen.getByText(/It is 2 days until the first night of Chanukah/);
   });
 
   it("shows tonight's candle count and the ways to set a location", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
-    screen.getByRole("heading", { level: 1, name: "Three candles tonight" });
-    expect(lead()).toBe("Light them this evening");
-    screen.getByRole("button", { name: /use my location/i });
-    screen.getByRole("button", { name: /choose a city/i });
+    screen.getByText(/Tonight one lights 3 candles/);
+    screen.getByRole("button", { name: /Use my location/ });
+    screen.getByRole("button", { name: /Choose a city/ });
     expect(document.querySelector("svg")).not.toBeNull();
   });
 
   it("says to light before Shabbat on Friday", async () => {
     setToday("2026-12-04T12:00:00Z");
     await renderApp();
-    screen.getByRole("heading", { level: 1, name: "One candle tonight" });
-    expect(lead()).toBe("Light it before the Shabbat candles");
+    screen.getByText(/Tonight one lights 1 candle\b/);
+    screen.getByText(/light them before the Shabbat candles/);
   });
 
   it("says to light after Shabbat on Saturday night", async () => {
     setToday("2026-12-05T12:00:00Z");
     await renderApp();
-    expect(lead()).toBe("Light them after Shabbat ends");
+    screen.getByText(/light them after Shabbat ends/);
   });
 
   it("shows the 8th day message", async () => {
     setToday("2026-12-12T12:00:00Z");
     await renderApp();
-    screen.getByRole("heading", { level: 1, name: "Chanukah ends tonight" });
-    expect(screen.queryByRole("button", { name: /use my location/i })).toBeNull();
+    screen.getByText(/8th day of Chanukah/);
+    expect(screen.queryByRole("button", { name: /Use my location/ })).toBeNull();
   });
 });
 
@@ -179,11 +153,9 @@ describe("automatic location", () => {
     setToday("2026-12-06T12:00:00Z");
     mockTimezone("Europe/London");
     await renderApp();
-    expect(lead()).toBe("Light them at about 4:26 pm in London");
-    screen.getByText(/Approximate, from your time zone/);
-    await changePlace();
-    screen.getByRole("button", { name: "Use my location" });
-    screen.getByRole("combobox", { name: "City" });
+    screen.getByText("In London one lights at about 4:26 PM tonight");
+    screen.getByText(/Based on your time zone/);
+    screen.getByRole("button", { name: "Not in London? Use my location" });
   });
 
   it("prefers IP geolocation from the edge function", async () => {
@@ -192,38 +164,27 @@ describe("automatic location", () => {
     const fetchMock = mockGeoEndpoint(austin);
     await renderApp();
     expect(fetchMock).toHaveBeenCalledWith("/api/geo", expect.anything());
-    expect(lead()).toMatch(/^Light them at \d+:\d\d pm in Austin, TX$/);
-    screen.getByText(/Found from your internet connection/);
+    screen.getByText(/^In Austin, TX one lights at \d+:\d\d PM tonight$/);
+    screen.getByText(/Based on your internet connection/);
   });
 });
 
 describe("device location", () => {
   it.each([
-    ["2026-12-06T12:00:00Z", "Light them at 4:26 pm in London"],
-    ["2026-12-04T12:00:00Z", "Light it before the Shabbat candles, which are at 3:35 pm in London"],
-    ["2026-12-05T12:00:00Z", "Light them after Shabbat ends, at 4:50 pm in London"],
+    ["2026-12-06T12:00:00Z", "In London one lights at 4:26 PM tonight"],
+    ["2026-12-04T12:00:00Z", "Shabbat candles in London are at 3:35 PM"],
+    ["2026-12-05T12:00:00Z", "Shabbat ends in London at 4:50 PM"],
   ])("on %s shows the lighting time", async (today, text) => {
     setToday(today);
     mockTimezone("Europe/London");
     const getCurrentPosition = mockGeolocation({ coords: london });
     await renderApp();
-    await useMyLocation();
+    await click(/Use my location/);
 
-    expect(lead()).toBe(text);
+    screen.getByText(text);
     expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({
       enableHighAccuracy: false,
     });
-  });
-
-  it("links to MyZmanim only on Friday", async () => {
-    setToday("2026-12-04T12:00:00Z");
-    mockTimezone("Europe/London");
-    await renderApp();
-    screen.getByRole("button", { name: /All Shabbat times on MyZmanim/ });
-    cleanup();
-    setToday("2026-12-06T12:00:00Z");
-    await renderApp();
-    expect(screen.queryByRole("button", { name: /MyZmanim/ })).toBeNull();
   });
 
   it("is remembered and beats IP on the next visit, until reset", async () => {
@@ -231,18 +192,16 @@ describe("device location", () => {
     mockTimezone("Europe/London");
     mockGeolocation({ coords: london });
     await renderApp();
-    await useMyLocation();
+    await click(/Use my location/);
     cleanup();
 
     mockGeoEndpoint(austin);
     await renderApp();
-    expect(lead()).toBe("Light them at 4:26 pm in London");
-    screen.getByText(/From your device's location/);
+    screen.getByText("In London one lights at 4:26 PM tonight");
+    screen.getByText(/Using your device's location/);
 
-    await changePlace();
-    expect(screen.queryByRole("button", { name: /use my location/i })).toBeNull();
     await click(/Reset to automatic/);
-    expect(lead()).toMatch(/^Light them at .* in Austin, TX$/);
+    screen.getByText(/^In Austin, TX one lights/);
     expect(localStorage.getItem("savedLocation")).toBeNull();
   });
 
@@ -251,12 +210,12 @@ describe("device location", () => {
     mockTimezone("Europe/London");
     mockGeolocation({ errorCode: 1 });
     await renderApp();
-    await useMyLocation();
+    await click(/Use my location/);
 
     screen.getByText(/Location is blocked for this site/);
     screen.getByText(/iPhone/);
-    expect(lead()).toBe("Light them at about 4:26 pm in London");
-    screen.getByRole("heading", { level: 1, name: "Three candles tonight" });
+    screen.getByText("In London one lights at about 4:26 PM tonight");
+    screen.getByText(/Tonight one lights 3 candles/);
   });
 
   it("migrates the old askedGeo flag, locating silently if already granted", async () => {
@@ -267,7 +226,7 @@ describe("device location", () => {
     await renderApp();
 
     expect(getCurrentPosition).toHaveBeenCalledOnce();
-    expect(lead()).toBe("Light them at 4:26 pm in London");
+    screen.getByText("In London one lights at 4:26 PM tonight");
     expect(localStorage.getItem("askedGeo")).toBeNull();
   });
 
@@ -287,7 +246,7 @@ describe("choosing a city", () => {
     setToday("2026-12-06T12:00:00Z");
     mockTimezone("Europe/London");
     await renderApp();
-    await changePlace();
+    await click(/Choose a city/);
 
     fireEvent.change(screen.getByPlaceholderText("Search for a city"), {
       target: { value: "jerus" },
@@ -296,23 +255,22 @@ describe("choosing a city", () => {
       fireEvent.click(screen.getByRole("option", { name: /Jerusalem, Israel/ }));
     });
 
-    expect(lead()).toMatch(/^Light them at \d+:\d\d pm in Jerusalem, Israel$/);
-    expect(screen.queryByRole("combobox")).toBeNull();
+    screen.getByText(/^In Jerusalem, Israel one lights at \d+:\d\d PM tonight$/);
+    screen.getByText(/Your chosen city/);
     expect(JSON.parse(localStorage.getItem("savedLocation")!)).toMatchObject({
       source: "manual",
       tzid: "Asia/Jerusalem",
     });
 
-    await changePlace();
     await click(/Reset to automatic/);
-    expect(lead()).toBe("Light them at about 4:26 pm in London");
+    screen.getByText("In London one lights at about 4:26 PM tonight");
   });
 
   it("says when nothing matches, and Escape closes the list then the picker", async () => {
     setToday("2026-12-06T12:00:00Z");
     mockTimezone("Europe/London");
     await renderApp();
-    await changePlace();
+    await click(/Choose a city/);
     const input = screen.getByRole("combobox", { name: "City" });
     expect(document.activeElement).toBe(input);
 
@@ -354,64 +312,49 @@ describe("Shehecheyanu", () => {
   });
 });
 
-describe("text options", () => {
-  it("opens a non-modal panel, marks the chosen nusach, and returns focus on Escape", async () => {
+describe("selector", () => {
+  it("shows the current nusach on the opener and marks the selected one", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
-    expect(opener().getAttribute("aria-expanded")).toBe("false");
+    expect(opener().textContent).toContain("Ashkenaz");
     await openSelector();
-    const panel = screen.getByRole("dialog", { name: "Nusach & languages" });
-    expect(panel.getAttribute("aria-modal")).toBeNull();
-    expect(opener().getAttribute("aria-expanded")).toBe("true");
-    // Focus moves to the chosen nusach
-    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Ashkenaz" }));
-    expect(screen.getByRole("radio", { name: "Ashkenaz", checked: true })).toBeTruthy();
+    screen.getByRole("dialog", { name: "Nusach" });
+    expect(
+      screen.getByRole("button", { name: /Ashkenaz/, pressed: true })
+    ).toBeTruthy();
 
-    await choose("Chabad");
-    screen.getByRole("radio", { name: "Chabad", checked: true });
-    screen.getByRole("radio", { name: "Ashkenaz", checked: false });
+    await click(/^Chabad$/);
+    expect(screen.getByRole("button", { name: /Chabad/, pressed: true })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Ashkenaz/, pressed: false })).toBeTruthy();
     expect(localStorage.getItem("savedNusach")).toBe("chabad");
 
     await closeSelector();
+    expect(opener().textContent).toContain("Chabad");
     expect(document.activeElement).toBe(opener());
   });
 
-  it("closes with the close button or the opener again", async () => {
+  it("closes with the close button", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
     await openSelector();
     await click(/^Close$/);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(document.activeElement).toBe(opener());
-
-    await openSelector();
-    await openSelector();
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  });
-
-  it("leaves the page usable while open", async () => {
-    setToday("2026-12-06T12:00:00Z");
-    await renderApp();
-    await openSelector();
-    // No backdrop or aria-hidden page: the texts are still there to read
-    expect(document.querySelector(".MuiBackdrop-root")).toBeNull();
-    expect(screen.getAllByRole("heading", { name: "Maoz Tzur" })).toHaveLength(1);
   });
 
   it("shows Psalm 30 only for Sefaradi and Edot HaMizrach", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
-    const titles = () => [...document.querySelectorAll(".Section h2")].map((h) => h.textContent);
+    const titles = () => [...document.querySelectorAll(".Section h3")].map((h) => h.textContent);
     expect(titles()).not.toContain("Mizmor Shir Chanukat HaBayit");
     await openSelector();
     for (const [name, shown] of [
-      ["Sefaradi", true],
-      ["Edot HaMizrach", true],
-      ["Chabad", false],
-      ["Temani", false],
+      [/^Sefaradi$/, true],
+      [/^Edot HaMizrach$/, true],
+      [/^Chabad$/, false],
+      [/^Temani$/, false],
     ] as const) {
-      await choose(name);
-      expect(titles().includes("Mizmor Shir Chanukat HaBayit"), name).toBe(shown);
+      await click(name);
+      expect(titles().includes("Mizmor Shir Chanukat HaBayit"), String(name)).toBe(shown);
       expect(titles()).toContain("Maoz Tzur");
     }
   });
@@ -422,25 +365,21 @@ describe("text options", () => {
     const notes = () => document.querySelectorAll(".note");
     expect(notes()).toHaveLength(0);
     await openSelector();
-    await choose("Temani");
+    await click(/^Temani$/);
     expect([...notes()].map((n) => n.textContent)).toEqual([
       "This text hasn't yet been checked against a Yemenite siddur.",
       "This text hasn't yet been checked against a Yemenite siddur.",
     ]);
   });
 
-  it("offers transliteration and English, both off, each with a sample", async () => {
+  it("offers transliteration and English toggles, both off by default", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
     await openSelector();
-    expect(screen.getAllByRole("checkbox")).toEqual([
-      screen.getByRole("checkbox", { name: "Transliteration", checked: false }),
-      screen.getByRole("checkbox", { name: "English", checked: false }),
+    expect(screen.getAllByRole("switch")).toEqual([
+      screen.getByRole("switch", { name: "Transliteration", checked: false }),
+      screen.getByRole("switch", { name: "English", checked: false }),
     ]);
-    expect(
-      screen.getByRole("checkbox", { name: "Transliteration" }).getAttribute("aria-describedby")
-    ).toBeTruthy();
-    screen.getByText(/^Baruch atah Adonai/);
     expect(document.querySelector(".extra")).toBeNull();
   });
 });
@@ -473,8 +412,8 @@ describe("transliteration and English", () => {
     setToday("2026-12-06T12:00:00Z");
     await renderWith();
     await openSelector();
-    const toggle = screen.getByRole("checkbox", { name: /Transliteration/ });
-    expect(screen.queryByRole("checkbox", { name: /English/ })).toBeNull();
+    const toggle = screen.getByRole("switch", { name: /Transliteration/ });
+    expect(screen.queryByRole("switch", { name: /English/ })).toBeNull();
     expect((toggle as HTMLInputElement).checked).toBe(false);
     expect(screen.queryByText("echad")).toBeNull();
 
@@ -501,7 +440,7 @@ describe("transliteration and English", () => {
 
     await openSelector();
     await act(async () => {
-      fireEvent.click(screen.getByRole("checkbox", { name: /Transliteration/ }));
+      fireEvent.click(screen.getByRole("switch", { name: /Transliteration/ }));
     });
     expect(screen.queryByText("shtayim")).toBeNull();
     expect(localStorage.getItem("showTransliteration")).toBeNull();
@@ -523,7 +462,7 @@ describe("the note that the extra languages are new", () => {
     await openSelector();
     const toggle = (name: RegExp) =>
       act(async () => {
-        fireEvent.click(screen.getByRole("checkbox", { name }));
+        fireEvent.click(screen.getByRole("switch", { name }));
       });
 
     await toggle(/English/);

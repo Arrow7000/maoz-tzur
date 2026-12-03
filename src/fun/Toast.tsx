@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Box, Snackbar, SnackbarContent } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
-import { brass, cream, creamMuted, navy, outline, radius, typeScale } from "../theme";
+import { typeScale } from "../theme";
 
 export interface ToastMessage {
   text: string;
@@ -38,12 +39,13 @@ export function useToast(duration = 4500): [ShownToast | null, ShowToast] {
 }
 
 /**
- * A small pill at the bottom of the screen, above the text options button
- * (so the 8th night's toast never hides the menorah). The live region is always mounted so screen readers announce each
+ * A snackbar above the bottom of the screen (clear of the nusach button on
+ * phones). The live region is always mounted so screen readers announce each
  * new message. It never takes clicks, so it can't get in the way of the text
  * behind it.
  */
 export function Toast({ toast }: { toast: ShownToast | null }) {
+  const theme = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   // Keep showing the last message while the snackbar fades out
   const last = useRef(toast);
@@ -58,40 +60,24 @@ export function Toast({ toast }: { toast: ShownToast | null }) {
         transitionDuration={reducedMotion ? 0 : undefined}
         sx={{
           pointerEvents: "none",
-          // Above the 52px button and its 16-24px margin
           bottom: {
-            xs: "calc(84px + env(safe-area-inset-bottom))",
-            sm: "calc(24px + env(safe-area-inset-bottom))",
+            // Above the 56px nusach button and its margin
+            xs: `calc(${theme.spacing(11)} + env(safe-area-inset-bottom))`,
+            sm: `calc(${theme.spacing(3)} + env(safe-area-inset-bottom))`,
           },
-          // Centred and only as wide as its words, on phones too
-          left: "50%",
-          right: "auto",
-          transform: "translateX(-50%)",
-          width: "max-content",
-          maxWidth: "calc(100vw - 32px)",
         }}
       >
         <SnackbarContent
           // The wrapper above is the live region; no second announcement
           role="none"
           sx={{
-            flexGrow: 0,
-            minWidth: 0,
-            px: 2.5,
-            py: 0.75,
             justifyContent: "center",
             textAlign: "center",
-            bgcolor: navy.panel,
-            color: cream,
-            border: `1px solid ${outline}`,
-            borderRadius: `${radius.large}px`,
-            boxShadow: "none",
             "& .MuiSnackbarContent-message": {
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               gap: 0.25,
-              py: 0.5,
             },
           }}
           message={
@@ -102,24 +88,20 @@ export function Toast({ toast }: { toast: ShownToast | null }) {
                   lang={shown.lang}
                   dir="auto"
                   sx={{
-                    fontSize: "var(--type-lead)",
-                    fontWeight: 500,
-                    lineHeight: 1.2,
-                    color: brass.light,
+                    fontSize: typeScale.lead,
+                    fontWeight: 600,
                     "&:lang(he)": {
                       fontFamily: "var(--font-hebrew)",
                       fontSize: typeScale.liturgy,
                       fontWeight: 700,
+                      lineHeight: 1.2,
                     },
                   }}
                 >
                   {shown.text}
                 </Box>
                 {shown.detail && (
-                  <Box
-                    component="span"
-                    sx={{ fontSize: typeScale.caption, fontStyle: "italic", color: creamMuted }}
-                  >
+                  <Box component="span" sx={{ fontSize: typeScale.small, opacity: 0.8 }}>
                     {shown.detail}
                   </Box>
                 )}

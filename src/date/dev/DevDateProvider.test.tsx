@@ -5,10 +5,6 @@ import { MaozTzur } from "../../components/MaozTzur";
 import { DevDateProvider, SIMULATED_DAY_KEY } from "./DevDateProvider";
 import { readout } from "./DevDatePanel";
 
-/** The line under tonight's headline */
-const lead = () =>
-  document.querySelector("h1 + p")?.textContent?.replace(/\s+/g, " ").trim();
-
 const sparkleBurst = vi.fn();
 vi.mock("../../fun/confetti", () => ({ sparkleBurst }));
 
@@ -70,31 +66,31 @@ describe("readout", () => {
 describe("dev date panel", () => {
   it("updates everything live as the date moves", async () => {
     await renderApp();
-    screen.getByText("Chanukah starts tomorrow night");
-    expect(chip().getAttribute("title")).not.toMatch(/Simulated/);
+    screen.getByText(/It is 1 day until the first night of Chanukah/);
+    expect(chip().textContent).not.toContain("SIM");
     await act(async () => fireEvent.click(chip()));
     expect(screen.getByRole("button", { name: "Today" })).toHaveProperty("disabled", true);
 
     await click(/\+1 day/);
-    screen.getByText("One candle tonight");
-    expect(lead()).toBe("Light it before the Shabbat candles, which are at 3:35 pm in London");
-    expect(chip().getAttribute("title")).toMatch(/Simulated/);
+    screen.getByText(/Tonight one lights 1 candle\b/);
+    screen.getByText("Shabbat candles in London are at 3:35 PM");
+    expect(chip().textContent).toContain("SIM");
     expect(chip().textContent).toContain("Night 1 · Fri 4 Dec");
     expect(shehecheyanuDimmed()).toBe(false);
     expect(sessionStorage.getItem(SIMULATED_DAY_KEY)).toBe("2026-12-04");
 
     await click(/\+1 day/);
     await click(/\+1 day/);
-    screen.getByText("Three candles tonight");
-    expect(lead()).toBe("Light them at 4:26 pm in London");
+    screen.getByText(/Tonight one lights 3 candles/);
+    screen.getByText("In London one lights at 4:26 PM tonight");
     expect(shehecheyanuDimmed()).toBe(true);
 
     await click(/−1 day/);
-    expect(lead()).toBe("Light them after Shabbat ends, at 4:50 pm in London");
+    screen.getByText("Shabbat ends in London at 4:50 PM");
 
     await click(/^Today$/);
-    screen.getByText("Chanukah starts tomorrow night");
-    expect(chip().getAttribute("title")).not.toMatch(/Simulated/);
+    screen.getByText(/It is 1 day until the first night of Chanukah/);
+    expect(chip().textContent).not.toContain("SIM");
     expect(sessionStorage.getItem(SIMULATED_DAY_KEY)).toBeNull();
   });
 
@@ -131,7 +127,7 @@ describe("dev date panel", () => {
   it("survives a reload", async () => {
     sessionStorage.setItem(SIMULATED_DAY_KEY, "2026-12-06");
     await renderApp();
-    screen.getByText("Three candles tonight");
+    screen.getByText(/Tonight one lights 3 candles/);
   });
 });
 
