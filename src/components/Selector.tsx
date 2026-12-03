@@ -179,7 +179,7 @@ export function Selector(props: Props) {
               gap: 1,
               pl: 3,
               pr: 1.5,
-              minHeight: wide ? 72 : 56,
+              minHeight: wide ? 72 : 48,
               pt: wide ? 1 : 0,
             }}
           >
@@ -240,7 +240,7 @@ function DragHandle({ onClose }: { onClose: VoidFunction }) {
       sx={{
         display: "block",
         width: "100%",
-        height: 36,
+        height: 28,
         p: 0,
         border: 0,
         bgcolor: "transparent",
@@ -263,10 +263,15 @@ function DragHandle({ onClose }: { onClose: VoidFunction }) {
   );
 }
 
+/* The bottom sheet is denser than the side sheet, to leave more of the page
+   in view: 48dp rows (still full touch targets) rather than 56dp */
+const roomy = `@media ${sideSheetQuery}`;
+
 const subheaderSx = {
   px: 3,
-  pt: 2,
-  pb: 1,
+  pt: 1,
+  pb: 0.5,
+  [roomy]: { pt: 2, pb: 1 },
   color: m3.primary,
 } as const;
 
@@ -279,7 +284,8 @@ function Row({ control, label }: { control: ReactNode; label: string }) {
         display: "flex",
         alignItems: "center",
         gap: 1,
-        minHeight: 56,
+        minHeight: 48,
+        [roomy]: { minHeight: 56 },
         pl: 2,
         pr: 3,
         cursor: "pointer",

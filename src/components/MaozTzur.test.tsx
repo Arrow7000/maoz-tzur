@@ -316,6 +316,9 @@ describe("choosing a city", () => {
       fireEvent.keyDown(input, { key: "Escape" });
     });
     expect(screen.queryByRole("combobox")).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: /Choose a city/ })
+    );
   });
 });
 
