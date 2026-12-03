@@ -8,7 +8,8 @@ import Section, { ShownLanguages } from "./Section";
 import Footer from "./Footer";
 import { isNusach } from "../helpers";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { useToday } from "../hooks/useToday";
+import { useNow } from "../date/now";
+import { toDayKey } from "../date/simulatedDate";
 import { useLocation } from "../location/useLocation";
 import { getChanukahInfo } from "../chanukah";
 import { installConsoleGreeting } from "../fun/consoleGreeting";
@@ -81,7 +82,7 @@ export function MaozTzur({ sections = content }: Props) {
     .filter(({ value }) => hasLanguage(sections, value))
     .map(({ value, label }) => ({ value, label, on: shownLanguages[value] }));
 
-  const today = useToday();
+  const today = useNow();
   const chanukahInfo = useMemo(() => getChanukahInfo(today), [today]);
   // Before Chanukah people read ahead, so only dim once the first night is over
   const firstNightPassed =
@@ -104,6 +105,8 @@ export function MaozTzur({ sections = content }: Props) {
     <section className="MaozTzur">
       <div className="MaozTzur__inner">
         <Menorah
+          // A new day (e.g. moved in the dev date panel) relights it from scratch
+          key={toDayKey(today)}
           night={chanukahInfo.type === "night" ? chanukahInfo.night : null}
           nusach={nusach}
           onAllLit={onAllLit}

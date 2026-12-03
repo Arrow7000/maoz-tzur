@@ -1,0 +1,72 @@
+/* Dev-only date chip, top left (the nusach selector lives bottom right) */
+.DevDate {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top));
+    left: 8px;
+    z-index: 20;
+    max-width: calc(100vw - 16px);
+    font: 12px/1.3 "Open Sans", sans-serif;
+    color: #ddddc8;
+}
+
+.DevDate__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid rgba(221, 221, 200, .3);
+    border-radius: 999px;
+    color: inherit;
+    background: rgba(34, 34, 51, .85);
+    font: inherit;
+    opacity: .7;
+    cursor: pointer;
+}
+
+.DevDate__chip:hover,
+.DevDate__chip[aria-expanded="true"],
+.DevDate--simulated .DevDate__chip {
+    opacity: 1;
+}
+
+.DevDate--simulated .DevDate__chip {
+    border: 2px solid #f5a623;
+    color: #ffd58a;
+}
+
+.DevDate__badge {
+    padding: 0 4px;
+    border-radius: 4px;
+    color: #223;
+    background: #f5a623;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.DevDate__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 6px;
+    border-radius: 8px;
+    background: rgba(34, 34, 51, .95);
+    box-shadow: 0 1px 8px #001;
+}
+
+.DevDate__controls button,
+.DevDate__controls input {
+    padding: 3px 8px;
+    border: 1px solid rgba(221, 221, 200, .35);
+    border-radius: 6px;
+    color: #ddddc8;
+    background: #334;
+    font: inherit;
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+.DevDate__controls button:disabled {
+    opacity: .4;
+    cursor: default;
+}
