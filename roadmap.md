@@ -13,6 +13,9 @@
     - [x] Edot HaMizrach — added (compact Hanerot form per Ben Ish Chai / Kaf HaChaim). Dec 2026: Hanerot Hebrew now word for word from Sefaria's Siddur Edot HaMizrach (Shaliehsaboo Edition, CC0); brachot checked against it, same words (it spells אֱלֹהֵינוּ / שֶׁהֶחֱיָֽינוּ in full and writes the Name יְהֹוָה)
     - [x] Temani — added (Yemenite Baladi, per the Maharitz Tiklal)
         - [ ] Dec 2026: bracha 1 and Hanerot Halalu not yet checked against a Yemenite siddur; the site says so under them when Temani is selected (`notes` in `src/content.ts`). Remove the notes once checked
+- [x] Mizmor Shir Chanukat HaBayit (Psalm 30) after Hanerot Halalu, for Sefaradi and Edot HaMizrach only (Dec 2026; sections/subsections can now be limited with `onlyFor`)
+    - Hebrew: Sefaria's Siddur Edot HaMizrach (Shaliehsaboo Edition, CC0), which has the whole psalm; cantillation and the inline verse reference removed, ketiv/qere given as the qere, kamatz katan as a plain kamatz. Matches the old `mizmor-shir.txt` letter for letter and vowel for vowel (that file is now deleted)
+    - English: JPS 1917 (PD, via Sefaria), modernised (thee/thou → You) and lightly revised. Transliteration original, needs review
 - [ ] Source all texts in `hanerot.txt` (now a labelled multi-nusach reference) & get a competent Hebrew review
     - [ ] **Needs a knowledgeable human review** (Dec 2026): every transliteration, and the original English translations below. Each variant's source is in a comment in `src/content.ts`
     - Transliterations: **all original** (Sephardi/Israeli pronunciation, scheme documented at the top of `src/content.ts`)
@@ -21,6 +24,7 @@
     - English for Maoz Tzur stanzas 1–5: Singer 1915 (PD, on Sefaria), modernised (thee/thou → You) and lightly revised
     - English lightly reworded from the Sefaria Community Translation (CC0): Maoz Tzur stanza 6 (Chasof)
     - English that is **original**: Hanerot Halalu for Sefardi, Chabad, Edot HaMizrach and Temani
+    - English for Mizmor Shir Chanukat HaBayit (Psalm 30): JPS 1917 (PD, on Sefaria), modernised (thee/thou → You) and lightly revised
     - **Provenance (found Dec 2026 in the WhatsApp chat with Rabbi Roselaar):** on 23 Oct 2019 he sent links to Hebrew Wikisource ("סדר הדלקת נרות חנוכה" / "הנרות הללו") and a Mako article. Our Ashkenaz and Sefaradi Hanerot Halalu are word for word Wikisource's "הנוסח האשכנזי" / "הנוסח הספרדי" (CC BY-SA, credited in the footer). Wikisource doesn't name which Sephardi siddur its text comes from. Our Temani text closely follows the Masechet Soferim version on the same page
     - Hebrew to double-check: `בַּזְמַן` (no dagesh) in most Hanerot variants vs `בַּזְּמַן` in the bracha, and `הָפּוּרְקָן` / `הָגְּבוּרוֹת` / `הָחֲנֻכָּה` (kamatz under the article) in the Sefardi Hanerot (these are in the Wikisource source too, so they weren't introduced by us, but they're probably still errors)
 

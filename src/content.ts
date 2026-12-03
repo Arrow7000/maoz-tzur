@@ -29,6 +29,7 @@ function subsection<V extends string>(sub: {
   variants: Record<V, TextVariant>;
   byNusach?: Record<Nusach, V>;
   notes?: Partial<Record<Nusach, string>>;
+  onlyFor?: Nusach[];
 }): TextSubsection {
   return sub;
 }
@@ -44,6 +45,20 @@ export function textFor(sub: TextSubsection, nusach: Nusach): TextVariant {
   const variant = id === undefined ? undefined : sub.variants[id];
   if (!variant) throw new Error(`No text for ${nusach} in ${ids.join(", ")}`);
   return variant;
+}
+
+const saidBy = (nusach: Nusach) => (item: { onlyFor?: Nusach[] }) =>
+  !item.onlyFor || item.onlyFor.includes(nusach);
+
+/**
+ * The sections and subsections a nusach says (see `onlyFor`), leaving out any
+ * section with nothing left in it
+ */
+export function sectionsFor(sections: ContentSection[], nusach: Nusach): ContentSection[] {
+  return sections
+    .filter(saidBy(nusach))
+    .map((section) => ({ ...section, content: section.content.filter(saidBy(nusach)) }))
+    .filter((section) => section.content.length > 0);
 }
 
 /** Whether any variant anywhere has text in `language` */
@@ -274,6 +289,72 @@ export const content: ContentSection[] = [
           temani: "temani"
         },
         notes: { temani: unverifiedTemani }
+      })
+    ]
+  },
+  {
+    title: "Mizmor Shir Chanukat HaBayit",
+    subtitle: "Psalm 30, said after lighting",
+    onlyFor: ["sefardi", "edotHamizrach"],
+    content: [
+      subsection({
+        variants: {
+          // Hebrew: Sefaria, Siddur Edot HaMizrach (Shaliehsaboo Edition, CC0), Hanukkah, Menorah
+          // Lighting, which has the whole psalm. Cantillation, paseq and the inline verse
+          // reference removed; ketiv/qere מיורדי [מִיָּֽרְדִי] given as the qere; qamatz katan
+          // (U+05C7) written as a plain kamatz, as most siddurim print it. One paragraph per verse
+          all: {
+            hebrew: [
+              "מִזְמוֹר שִׁיר־חֲנֻכַּת הַבַּיִת לְדָוִֽד׃",
+              "אֲרוֹמִמְךָ יְהֹוָה כִּי דִלִּיתָנִי וְלֹֽא־שִׂמַּחְתָּ אֹיְבַי לִֽי׃",
+              "יְהֹוָה אֱלֹהָי שִׁוַּעְתִּי אֵלֶיךָ וַתִּרְפָּאֵֽנִי׃",
+              "יְֽהֹוָה הֶעֱלִיתָ מִן־שְׁאוֹל נַפְשִׁי חִיִּיתַנִי מִיָּֽרְדִי־בֽוֹר׃",
+              "זַמְּרוּ לַיהֹוָה חֲסִידָיו וְהוֹדוּ לְזֵכֶר קָדְשֽׁוֹ׃",
+              "כִּי רֶגַע בְּאַפּוֹ חַיִּים בִּרְצוֹנוֹ בָּעֶרֶב יָלִין בֶּכִי וְלַבֹּקֶר רִנָּֽה׃",
+              "וַאֲנִי אָמַרְתִּי בְשַׁלְוִי בַּל־אֶמּוֹט לְעוֹלָֽם׃",
+              "יְֽהֹוָה בִּרְצוֹנְךָ הֶעֱמַדְתָּה לְֽהַרְרִי עֹז הִסְתַּרְתָּ פָנֶיךָ הָיִיתִי נִבְהָֽל׃",
+              "אֵלֶיךָ יְהֹוָה אֶקְרָא וְאֶל־אֲדֹנָי אֶתְחַנָּֽן׃",
+              "מַה־בֶּצַע בְּדָמִי בְּרִדְתִּי אֶל שָׁחַת הֲיוֹדְךָ עָפָר הֲיַגִּיד אֲמִתֶּֽךָ׃",
+              "שְׁמַע־יְהֹוָה וְחָנֵּנִי יְהֹוָה הֱֽיֵה־עֹזֵר לִֽי׃",
+              "הָפַכְתָּ מִסְפְּדִי לְמָחוֹל לִי פִּתַּחְתָּ שַׂקִּי וַֽתְּאַזְּרֵנִי שִׂמְחָֽה׃",
+              "לְמַעַן יְזַמֶּרְךָ כָבוֹד וְלֹא יִדֹּם יְהֹוָה אֱלֹהַי לְעוֹלָם אוֹדֶֽךָּ׃"
+            ],
+            // Transliteration: original, needs review. Reads the source's kamatz katan as "o"
+            // (miyordi, kodsho, v'choneni)
+            transliteration: [
+              "Mizmor shir chanukat habayit l'David.",
+              "Aromimcha Adonai ki dilitani, v'lo simachta oy'vai li.",
+              "Adonai Elohai, shiva'ti elecha vatirpa'eni.",
+              "Adonai, he'elita min sh'ol nafshi, chiyitani miyordi vor.",
+              "Zam'ru ladonai chasidav, v'hodu l'zecher kodsho.",
+              "Ki rega b'apo, chayim birtzono; ba'erev yalin bechi, v'laboker rinah.",
+              "Va'ani amarti v'shalvi, bal emot l'olam.",
+              "Adonai, birtzon'cha he'emadtah l'har'ri oz; histarta fanecha, hayiti nivhal.",
+              "Elecha Adonai ekra, v'el Adonai etchanan.",
+              "Mah betza b'dami, b'ridti el shachat; hayod'cha afar, hayagid amitecha?",
+              "Sh'ma Adonai v'choneni, Adonai heyeh ozer li.",
+              "Hafachta misp'di l'machol li, pitachta saki, vat'az'reni simchah.",
+              "L'ma'an y'zamercha chavod v'lo yidom, Adonai Elohai l'olam odeka."
+            ],
+            // English: JPS 1917 (PD, "The Holy Scriptures: A New Translation", via Sefaria),
+            // modernised (thee/thou -> You, unto -> to) and lightly revised as for Maoz Tzur
+            english: [
+              "A Psalm; a Song at the Dedication of the House; of David.",
+              "I will extol You, O Lord, for You have raised me up, and have not let my enemies rejoice over me.",
+              "O Lord my God, I cried to You, and You healed me;",
+              "O Lord, You brought up my soul from the netherworld; You kept me alive, that I should not go down to the pit.",
+              "Sing praise to the Lord, O you His godly ones, and give thanks to His holy name.",
+              "For His anger is but for a moment, His favour is for a lifetime; weeping may tarry for the night, but joy comes in the morning.",
+              "Now I had said in my security: 'I shall never be moved.'",
+              "You had established, O Lord, in Your favour my mountain as a stronghold; You hid Your face, I was afraid.",
+              "To You, O Lord, did I call, and to the Lord I made supplication:",
+              "'What profit is there in my blood, when I go down to the pit? Shall the dust praise You? Shall it declare Your truth?",
+              "Hear, O Lord, and be gracious to me; Lord, be my helper.'",
+              "You turned my mourning into dancing for me; You loosed my sackcloth, and girded me with gladness;",
+              "So that my glory may sing praise to You, and not be silent; O Lord my God, I will give thanks to You for ever."
+            ]
+          }
+        }
       })
     ]
   },

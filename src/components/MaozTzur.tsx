@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./MaozTzur.css";
-import { content, hasLanguage } from "../content";
+import { content, hasLanguage, sectionsFor } from "../content";
 import { LanguageToggle, Selector } from "./Selector";
 import { CandleCount } from "./CandleCount/CandleCount";
 import { Menorah } from "./Menorah";
@@ -76,9 +76,11 @@ export function MaozTzur({ sections = content }: Props) {
       language === "transliteration" ? setSavedTransliteration : setSavedEnglish;
     set(shownLanguages[language] ? undefined : "1");
   };
-  // Only offer languages that some text actually has
+  // The texts this nusach says
+  const shownSections = sectionsFor(sections, nusach);
+  // Only offer languages that some shown text actually has
   const languageToggles: LanguageToggle[] = languageOptions
-    .filter(({ value }) => hasLanguage(sections, value))
+    .filter(({ value }) => hasLanguage(shownSections, value))
     .map(({ value, label }) => ({ value, label, on: shownLanguages[value] }));
 
   const today = useNow();
@@ -118,7 +120,7 @@ export function MaozTzur({ sections = content }: Props) {
           info={chanukahInfo}
           location={location}
         />
-        {sections.map((section) => (
+        {shownSections.map((section) => (
           <Section
             key={section.title}
             section={section}

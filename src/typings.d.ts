@@ -23,12 +23,16 @@ interface TextSubsection {
   byNusach?: Record<Nusach, string>;
   /** A short caveat shown with the text for some nusachim, e.g. not yet checked */
   notes?: Partial<Record<Nusach, string>>;
+  /** Only these nusachim say it; omitted when everyone does */
+  onlyFor?: Nusach[];
 }
 
 interface ContentSection {
   title: string;
   subtitle: string;
   content: TextSubsection[];
+  /** Only these nusachim say it; omitted when everyone does */
+  onlyFor?: Nusach[];
 }
 
 type Setter<T> = (t: T) => void;

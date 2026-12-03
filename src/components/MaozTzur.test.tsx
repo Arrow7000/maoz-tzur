@@ -294,6 +294,26 @@ describe("selector", () => {
     expect(localStorage.getItem("savedNusach")).toBe("chabad");
   });
 
+  it("shows Psalm 30 only for Sefaradi and Edot HaMizrach", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    await renderApp();
+    const titles = () => [...document.querySelectorAll(".Section h3")].map((h) => h.textContent);
+    expect(titles()).not.toContain("Mizmor Shir Chanukat HaBayit");
+    await act(async () => {
+      fireEvent.click(opener());
+    });
+    for (const [name, shown] of [
+      [/^Sefaradi$/, true],
+      [/^Edot HaMizrach$/, true],
+      [/^Chabad$/, false],
+      [/^Temani$/, false],
+    ] as const) {
+      await click(name);
+      expect(titles().includes("Mizmor Shir Chanukat HaBayit"), String(name)).toBe(shown);
+      expect(titles()).toContain("Maoz Tzur");
+    }
+  });
+
   it("shows the unchecked-text note only for Temani", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();

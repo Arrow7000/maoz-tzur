@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { content, hasLanguage, textFor } from "./content";
+import { content, hasLanguage, sectionsFor, textFor } from "./content";
 import { isNusach } from "./helpers";
 import snapshot from "./__fixtures__/hebrewByNusach.snapshot.json";
 
 // Snapshot of each nusach's Hebrew, taken before the content was deduplicated
-// into variants. The Hebrew must not change byte for byte.
+// into variants. The Hebrew must not change byte for byte. Extended by hand
+// (Dec 2026) with Mizmor Shir Chanukat HaBayit for Sefaradi and Edot HaMizrach.
 const nusachim = Object.keys(snapshot) as Nusach[];
 
 const hebrewFor = (nusach: Nusach) =>
-  content.map((section) => ({
+  sectionsFor(content, nusach).map((section) => ({
     title: section.title,
     subsections: section.content.map((sub) => textFor(sub, nusach).hebrew),
   }));
@@ -22,7 +23,7 @@ describe("content", () => {
   });
 
   it.each(nusachim)("resolves text for every section for %s", (nusach) => {
-    for (const section of content) {
+    for (const section of sectionsFor(content, nusach)) {
       for (const sub of section.content) {
         const { hebrew } = textFor(sub, nusach);
         expect(hebrew.length).toBeGreaterThan(0);
@@ -135,5 +136,59 @@ describe("content", () => {
       ["Menorah Lighting Blessings 0", "temani", note],
       ["Hanerot Halalu 0", "temani", note],
     ]);
+  });
+
+  describe("Mizmor Shir Chanukat HaBayit (Psalm 30)", () => {
+    const title = "Mizmor Shir Chanukat HaBayit";
+    const titlesFor = (nusach: Nusach) => sectionsFor(content, nusach).map((s) => s.title);
+
+    it.each(["sefardi", "edotHamizrach"] as const)(
+      "is said by %s, between Hanerot Halalu and Maoz Tzur",
+      (nusach) => {
+        const titles = titlesFor(nusach);
+        const i = titles.indexOf(title);
+        expect(titles[i - 1]).toBe("Hanerot Halalu");
+        expect(titles[i + 1]).toBe("Maoz Tzur");
+      }
+    );
+
+    it.each(["ashkenaz", "chabad", "temani"] as const)("is not said by %s", (nusach) => {
+      const titles = titlesFor(nusach);
+      expect(titles).not.toContain(title);
+      expect(titles).toContain("Maoz Tzur");
+    });
+
+    it("has all 13 verses, one per paragraph, lined up in every language", () => {
+      const section = content.find((s) => s.title === title)!;
+      expect(section.onlyFor).toEqual(["sefardi", "edotHamizrach"]);
+      const { hebrew, transliteration, english } = textFor(section.content[0], "sefardi");
+      expect(hebrew).toHaveLength(13);
+      expect(transliteration).toHaveLength(13);
+      expect(english).toHaveLength(13);
+      hebrew.forEach((verse) => {
+        expect(verse.endsWith("׃")).toBe(true);
+        // No cantillation marks or paseq left in
+        expect(verse).not.toMatch(/[\u0591-\u05AF\u05C0]/);
+      });
+    });
+  });
+
+  it("keeps sections and subsections without onlyFor for everyone", () => {
+    const sections: ContentSection[] = [
+      {
+        title: "A",
+        subtitle: "",
+        content: [
+          { variants: { all: { hebrew: ["א"] } } },
+          { variants: { all: { hebrew: ["ב"] } }, onlyFor: ["chabad"] },
+        ],
+      },
+      { title: "B", subtitle: "", content: [{ variants: { all: { hebrew: ["ג"] } }, onlyFor: ["temani"] }] },
+    ];
+    const shape = (n: Nusach) =>
+      sectionsFor(sections, n).map((s) => [s.title, s.content.length]);
+    expect(shape("ashkenaz")).toEqual([["A", 1]]);
+    expect(shape("chabad")).toEqual([["A", 2]]);
+    expect(shape("temani")).toEqual([["A", 1], ["B", 1]]);
   });
 });
