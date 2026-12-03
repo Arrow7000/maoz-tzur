@@ -1,7 +1,7 @@
 import React from "react";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Light, lightingOrder, lightingTimes, Menorah } from "./Menorah";
+import { holoVariant, Light, lightingOrder, lightingTimes, Menorah } from "./Menorah";
 
 /** The lights that are lit, as their `data-light` values */
 function litLights(container: HTMLElement): string[] {
@@ -143,5 +143,54 @@ describe("Menorah", () => {
     expect(container.querySelector("svg")?.dataset.arms).toBe("straight");
     rerender(<Menorah night={1} nusach="sefardi" />);
     expect(container.querySelector("svg")?.dataset.arms).toBe("curved");
+  });
+});
+
+describe("holoVariant", () => {
+  it("is brass unless asked for another", () => {
+    expect(holoVariant("", null)).toBe("brass");
+    expect(holoVariant("?holo=nope", null)).toBe("brass");
+  });
+
+  it("takes the query parameter first, then what was chosen this session", () => {
+    expect(holoVariant("?holo=full", "glare")).toBe("full");
+    expect(holoVariant("?x=1", "glare")).toBe("glare");
+  });
+});
+
+describe("Menorah tilting", () => {
+  it("tilts towards the pointer, and not at all under reduced motion", () => {
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) =>
+      setTimeout(() => cb(performance.now()), 16)
+    );
+    vi.useFakeTimers();
+    mockReducedMotion(false);
+    const { container } = render(<Menorah night={2} nusach="ashkenaz" />);
+    const stage = container.firstElementChild as HTMLElement;
+    const tiltBox = stage.querySelector("svg")!.parentElement as HTMLElement;
+    stage.getBoundingClientRect = () => new DOMRect(0, 0, 200, 200);
+    // (jsdom has no PointerEvent: a finger, as far as the menorah can tell)
+    const pointer = (type: string) =>
+      fireEvent(stage, new MouseEvent(type, { bubbles: true, clientX: 200, clientY: 100 }));
+    pointer("pointerdown");
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(tiltBox.style.transform).toMatch(/rotateY\(12/);
+    pointer("pointerup");
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(tiltBox.style.transform).toBe("");
+    cleanup();
+
+    mockReducedMotion(true);
+    const reduced = render(<Menorah night={2} nusach="ashkenaz" />).container;
+    const still = reduced.firstElementChild as HTMLElement;
+    fireEvent(still, new MouseEvent("pointerdown", { bubbles: true, clientX: 200, clientY: 100 }));
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(still.querySelector("svg")!.parentElement!.style.transform).toBe("");
   });
 });
