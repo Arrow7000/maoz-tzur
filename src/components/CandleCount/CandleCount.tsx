@@ -318,9 +318,12 @@ const LocatedTime: FC<{
   const about = location.source === "timezone" ? "about " : "";
   // "4:26 pm", kept on one line
   const time = (
-    <Time>
-      {about + formatTime(lighting.time, location.tzid).toLowerCase().replace(/\s/g, " ")}
-    </Time>
+    <>
+      {about}
+      <Time>
+        {formatTime(lighting.time, location.tzid).toLowerCase().replace(/\s/g, "\u00a0")}
+      </Time>
+    </>
   );
 
   switch (lighting.kind) {

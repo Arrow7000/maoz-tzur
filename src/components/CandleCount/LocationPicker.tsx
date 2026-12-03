@@ -51,8 +51,8 @@ export const LocationPicker: FC<{
           sx={{
             display: "flex",
             flexWrap: "wrap",
-            justifyContent: "space-between",
-            columnGap: 2,
+            justifyContent: "center",
+            columnGap: 3,
             px: 0.5,
           }}
         >

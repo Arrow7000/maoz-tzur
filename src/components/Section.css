@@ -72,6 +72,8 @@
     line-height: 1.8;
     direction: rtl;
     text-align: right;
+    /* No lone word on a paragraph's last line */
+    text-wrap: pretty;
     color: var(--mui-palette-text-primary);
 }
 

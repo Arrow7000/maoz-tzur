@@ -426,8 +426,14 @@ function Panel({
 
       <Box component="fieldset" sx={fieldset}>
         <Legend>Nusach</Legend>
-        {/* Two columns keep the sheet short on a phone */}
-        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 0.5 }}>
+        {/* Two columns keep the sheet short on a phone; one on wider screens */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr 1fr", sm: "1fr" },
+            columnGap: 0.5,
+          }}
+        >
           {nusachimOptions.map(({ value, label }) => (
             <Choice
               key={value}
