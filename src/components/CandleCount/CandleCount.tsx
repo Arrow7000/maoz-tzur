@@ -46,6 +46,7 @@ const Note: FC<{ children: ReactNode; role?: string; emphasis?: boolean }> = ({
 /** The lighting time and where it's for, on a tonal card */
 const LocationCard: FC<{ children: ReactNode }> = ({ children }) => (
   <Paper
+    elevation={0}
     sx={{ maxWidth: 480, mx: "auto", mt: 2, p: 2.5, "& > :first-child": { mt: 0 } }}
   >
     {children}
