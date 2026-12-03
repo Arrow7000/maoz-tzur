@@ -1,4 +1,4 @@
-import React, { FC, useMemo, useState } from "react";
+import React, { FC, useEffect, useMemo, useRef, useState } from "react";
 import {
   Autocomplete,
   Box,
@@ -30,9 +30,14 @@ export const LocationPicker: FC<{
   const results = useMemo(() => searchCities(query), [query]);
   // Nothing to list until something's typed
   const listShown = open && query.trim() !== "";
+  // Bring the field up the screen, so the list has room to open below it
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+  }, []);
 
   return (
-    <Box sx={{ maxWidth: 360, mx: "auto", mt: 2, textAlign: "left" }}>
+    <Box ref={ref} sx={{ scrollMarginTop: 96, maxWidth: 360, mx: "auto", mt: 2, mb: 1, textAlign: "left" }}>
       <Autocomplete<City>
         options={results}
         // searchCities already filtered and ranked them

@@ -287,6 +287,20 @@ export const theme = createTheme({
           "& .MuiButton-endIcon": { marginRight: -4 },
         },
         outlined: { borderColor: m3.outline },
+        // M3 filled button: primary, with an on-primary state layer
+        contained: {
+          "&:hover": {
+            backgroundColor: withLayer(m3.primary, m3.onPrimary, stateLayer.hover),
+            boxShadow: elevation[1],
+          },
+          "&.Mui-focusVisible": {
+            backgroundColor: withLayer(m3.primary, m3.onPrimary, stateLayer.focus),
+          },
+          "&.Mui-disabled": {
+            backgroundColor: "rgba(221, 221, 200, 0.12)",
+            color: "rgba(221, 221, 200, 0.38)",
+          },
+        },
       },
       variants: [
         {

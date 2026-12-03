@@ -74,6 +74,12 @@ async function renderApp() {
   });
 }
 
+/** The time line on the location card, spaces normalised */
+const lightingTime = () =>
+  document
+    .querySelector("[data-lighting-time]")
+    ?.textContent?.replace(/\s+/g, " ");
+
 const click = (name: RegExp) =>
   act(async () => {
     fireEvent.click(screen.getByRole("button", { name }));
@@ -121,13 +127,21 @@ describe("without a location", () => {
   it("counts down to Chanukah", async () => {
     setToday("2026-12-02T12:00:00Z");
     await renderApp();
-    screen.getByText(/It is 2 days until the first night of Chanukah/);
+    screen.getByText("Chanukah starts in 2 days");
+    screen.getByText("The first candle is lit on Friday, December 4.");
+  });
+
+  it("says when Chanukah starts tomorrow", async () => {
+    setToday("2026-12-03T12:00:00Z");
+    await renderApp();
+    screen.getByText("Chanukah starts tomorrow night");
   });
 
   it("shows tonight's candle count and the ways to set a location", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
-    screen.getByText(/Tonight one lights 3 candles/);
+    screen.getByText("Three candles tonight");
+    screen.getByText("Where are you lighting?");
     screen.getByRole("button", { name: /Use my location/ });
     screen.getByRole("button", { name: /Choose a city/ });
     expect(document.querySelector("svg")).not.toBeNull();
@@ -136,20 +150,29 @@ describe("without a location", () => {
   it("says to light before Shabbat on Friday", async () => {
     setToday("2026-12-04T12:00:00Z");
     await renderApp();
-    screen.getByText(/Tonight one lights 1 candle\b/);
-    screen.getByText(/light them before the Shabbat candles/);
+    screen.getByText("One candle tonight");
+    screen.getByText("Light it before the Shabbat candles");
+  });
+
+  it("says to light them before Shabbat on a later Friday", async () => {
+    setToday("2026-12-11T12:00:00Z");
+    await renderApp();
+    screen.getByText("Eight candles tonight");
+    screen.getByText("Light them before the Shabbat candles");
   });
 
   it("says to light after Shabbat on Saturday night", async () => {
     setToday("2026-12-05T12:00:00Z");
     await renderApp();
-    screen.getByText(/light them after Shabbat ends/);
+    screen.getByText("Two candles tonight");
+    screen.getByText("Light after Shabbat ends");
   });
 
   it("shows the 8th day message", async () => {
     setToday("2026-12-12T12:00:00Z");
     await renderApp();
-    screen.getByText(/8th day of Chanukah/);
+    screen.getByText("No candles tonight");
+    screen.getByText(/last day of Chanukah/);
     expect(screen.queryByRole("button", { name: /Use my location/ })).toBeNull();
   });
 });
@@ -159,9 +182,9 @@ describe("automatic location", () => {
     setToday("2026-12-06T12:00:00Z");
     mockTimezone("Europe/London");
     await renderApp();
-    screen.getByText("In London one lights at about 4:26 PM tonight");
+    expect(lightingTime()).toBe("Light at about 4:26 PM in London");
     screen.getByText(/Based on your time zone/);
-    screen.getByRole("button", { name: "Not in London? Use my location" });
+    screen.getByRole("button", { name: "Use my location" });
   });
 
   it("prefers IP geolocation from the edge function", async () => {
@@ -170,16 +193,16 @@ describe("automatic location", () => {
     const fetchMock = mockGeoEndpoint(austin);
     await renderApp();
     expect(fetchMock).toHaveBeenCalledWith("/api/geo", expect.anything());
-    screen.getByText(/^In Austin, TX one lights at \d+:\d\d PM tonight$/);
+    expect(lightingTime()).toMatch(/^Light at \d+:\d\d PM in Austin, TX$/);
     screen.getByText(/Based on your internet connection/);
   });
 });
 
 describe("device location", () => {
   it.each([
-    ["2026-12-06T12:00:00Z", "In London one lights at 4:26 PM tonight"],
-    ["2026-12-04T12:00:00Z", "Shabbat candles in London are at 3:35 PM"],
-    ["2026-12-05T12:00:00Z", "Shabbat ends in London at 4:50 PM"],
+    ["2026-12-06T12:00:00Z", "Light at 4:26 PM in London"],
+    ["2026-12-04T12:00:00Z", "Shabbat candles at 3:35 PM in London"],
+    ["2026-12-05T12:00:00Z", "Shabbat ends at 4:50 PM in London"],
   ])("on %s shows the lighting time", async (today, text) => {
     setToday(today);
     mockTimezone("Europe/London");
@@ -187,7 +210,7 @@ describe("device location", () => {
     await renderApp();
     await click(/Use my location/);
 
-    screen.getByText(text);
+    expect(lightingTime()).toBe(text);
     expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({
       enableHighAccuracy: false,
     });
@@ -203,11 +226,11 @@ describe("device location", () => {
 
     mockGeoEndpoint(austin);
     await renderApp();
-    screen.getByText("In London one lights at 4:26 PM tonight");
+    expect(lightingTime()).toBe("Light at 4:26 PM in London");
     screen.getByText(/Using your device's location/);
 
     await click(/Reset to automatic/);
-    screen.getByText(/^In Austin, TX one lights/);
+    expect(lightingTime()).toMatch(/in Austin, TX$/);
     expect(localStorage.getItem("savedLocation")).toBeNull();
   });
 
@@ -220,8 +243,8 @@ describe("device location", () => {
 
     screen.getByText(/Location is blocked for this site/);
     screen.getByText(/iPhone/);
-    screen.getByText("In London one lights at about 4:26 PM tonight");
-    screen.getByText(/Tonight one lights 3 candles/);
+    expect(lightingTime()).toBe("Light at about 4:26 PM in London");
+    screen.getByText("Three candles tonight");
   });
 
   it("migrates the old askedGeo flag, locating silently if already granted", async () => {
@@ -232,7 +255,7 @@ describe("device location", () => {
     await renderApp();
 
     expect(getCurrentPosition).toHaveBeenCalledOnce();
-    screen.getByText("In London one lights at 4:26 PM tonight");
+    expect(lightingTime()).toBe("Light at 4:26 PM in London");
     expect(localStorage.getItem("askedGeo")).toBeNull();
   });
 
@@ -261,7 +284,7 @@ describe("choosing a city", () => {
       fireEvent.click(screen.getByRole("option", { name: /Jerusalem, Israel/ }));
     });
 
-    screen.getByText(/^In Jerusalem, Israel one lights at \d+:\d\d PM tonight$/);
+    expect(lightingTime()).toMatch(/^Light at \d+:\d\d PM in Jerusalem, Israel$/);
     screen.getByText(/Your chosen city/);
     expect(JSON.parse(localStorage.getItem("savedLocation")!)).toMatchObject({
       source: "manual",
@@ -269,7 +292,7 @@ describe("choosing a city", () => {
     });
 
     await click(/Reset to automatic/);
-    screen.getByText("In London one lights at about 4:26 PM tonight");
+    expect(lightingTime()).toBe("Light at about 4:26 PM in London");
   });
 
   it("says when nothing matches, and Escape closes the list then the picker", async () => {

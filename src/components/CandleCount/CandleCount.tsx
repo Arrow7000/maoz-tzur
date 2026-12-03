@@ -6,36 +6,61 @@ import {
   getLightingTime,
   NightKind,
 } from "../../chanukah";
-import { pluralise } from "../../helpers";
 import type {
   LocationFailure,
   LocationInfo,
   LocationSource,
 } from "../../location/types";
 import type { UseLocation } from "../../location/useLocation";
+import { m3 } from "../../theme";
 import { MyLocationIcon, OpenInNewIcon, SearchIcon } from "../icons";
 import { LocationPicker } from "./LocationPicker";
 
-/** One of the main lines: the candle count, when to light, the time */
-const Text: FC<{ children: ReactNode }> = ({ children }) => (
-  <Typography variant="h3" sx={{ my: 1 }}>
+const numberWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+
+/** "One candle tonight", "Three candles tonight" */
+export const candlesTonight = (night: number) =>
+  `${numberWords[night] ?? night} candle${night === 1 ? "" : "s"} tonight`;
+
+/** The hero line under the menorah */
+const Headline: FC<{ children: ReactNode }> = ({ children }) => (
+  <Typography
+    variant="headlineLarge"
+    component="h1"
+    sx={(t) => ({
+      m: 0,
+      textWrap: "balance",
+      [t.breakpoints.up("sm")]: t.typography.displaySmall,
+    })}
+  >
     {children}
   </Typography>
 );
 
-/** A smaller line of explanation */
+/** One supporting line under the headline */
+const Supporting: FC<{ children: ReactNode }> = ({ children }) => (
+  <Typography variant="bodyLarge" sx={{ mt: 1, color: "text.secondary", textWrap: "balance" }}>
+    {children}
+  </Typography>
+);
+
+/** A line of explanation on the card */
 const Note: FC<{ children: ReactNode; role?: string; emphasis?: boolean }> = ({
   children,
   role,
   emphasis,
 }) => (
   <Typography
-    variant="body2"
+    variant="bodyMedium"
     role={role}
     sx={{
       mx: "auto",
-      mt: 1,
-      maxWidth: "34em",
+      mt: emphasis ? 1.5 : 0.5,
+      mb: emphasis ? 1 : 0,
+      maxWidth: "40em",
+      textWrap: "pretty",
+      // Longer guidance reads better ranged left
+      textAlign: emphasis ? "left" : undefined,
       color: emphasis ? "text.primary" : "text.secondary",
     }}
   >
@@ -43,32 +68,30 @@ const Note: FC<{ children: ReactNode; role?: string; emphasis?: boolean }> = ({
   </Typography>
 );
 
-/** The lighting time and where it's for, on a tonal card */
+/** The lighting time and where it's for: an M3 filled card */
 const LocationCard: FC<{ children: ReactNode }> = ({ children }) => (
   <Paper
-    elevation={0}
-    sx={{ maxWidth: 480, mx: "auto", mt: 2, p: 2.5, "& > :first-child": { mt: 0 } }}
+    sx={{
+      maxWidth: 520,
+      mx: "auto",
+      mt: 3,
+      px: { xs: 2, sm: 3 },
+      pt: 2.5,
+      pb: 1.5,
+      bgcolor: m3.surfaceContainerHigh,
+      borderRadius: "24px",
+    }}
   >
     {children}
   </Paper>
 );
 
-/** A row of buttons that wraps on narrow screens */
-const Actions: FC<{ children: ReactNode; fill?: boolean }> = ({
-  children,
-  fill,
-}) => (
+/** A row of buttons, wrapping on narrow screens */
+const Actions: FC<{ children: ReactNode }> = ({ children }) => (
   <Stack
     direction="row"
     useFlexGap
-    sx={{
-      flexWrap: "wrap",
-      justifyContent: "center",
-      gap: fill ? 1 : 0.5,
-      mt: 2,
-      // Primary choices share the width (stacked on a phone)
-      "& > *": fill ? { flex: "1 1 12em" } : undefined,
-    }}
+    sx={{ flexWrap: "wrap", justifyContent: "center", columnGap: 0.5, rowGap: 0.5, mt: 1.5 }}
   >
     {children}
   </Stack>
@@ -82,49 +105,70 @@ interface CandleCountProps {
 
 /** Everything here except the lighting time works without a location */
 export const CandleCount: FC<CandleCountProps> = (props) => (
-  <Box sx={{ px: 2, mb: 6 }}>
+  <Box component="header" sx={{ px: 2, mt: 1, mb: { xs: 6, sm: 8 } }}>
     <CandleCountLines {...props} />
   </Box>
 );
+
+const firstNightDate = (today: Date, daysUntil: number) => {
+  const date = new Date(today);
+  date.setDate(date.getDate() + daysUntil);
+  return date.toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+};
 
 const CandleCountLines: FC<CandleCountProps> = ({ today, info, location }) => {
   switch (info.type) {
     case "notChanukah":
       return (
-        <Text>
-          🕎 It is {info.daysUntil} day{pluralise(info.daysUntil)} until the
-          first night of Chanukah! 🍩
-        </Text>
+        <>
+          <Headline>
+            {info.daysUntil === 1
+              ? "Chanukah starts tomorrow night"
+              : `Chanukah starts in ${info.daysUntil} days`}
+          </Headline>
+          <Supporting>
+            The first candle is lit on {firstNightDate(today, info.daysUntil)}.
+          </Supporting>
+        </>
       );
 
     case "eighthDay":
       return (
         <>
-          <Text>
-            It's the 8th day of Chanukah which means no candles are lit tonight
-            😢
-          </Text>
-          <Text>We hope to see you next year! 👋</Text>
+          <Headline>No candles tonight</Headline>
+          <Supporting>
+            It's the last day of Chanukah. Chag sameach, and see you next year.
+          </Supporting>
         </>
       );
 
-    case "night":
+    case "night": {
+      const rule = whenToLight(info.kind, info.night);
       return (
         <>
-          <Text>
-            Tonight one lights {info.night} candle{pluralise(info.night)} 🕎
-          </Text>
-          {whenToLight[info.kind] && <Text>{whenToLight[info.kind]}</Text>}
+          <Headline>{candlesTonight(info.night)}</Headline>
+          {rule && <Supporting>{rule}</Supporting>}
           <LightingTimeInfo today={today} location={location} />
         </>
       );
+    }
   }
 };
 
-const whenToLight: Record<NightKind, string | null> = {
-  weekday: null,
-  friday: "It's Friday, so light them before the Shabbat candles",
-  saturday: "It's Motzei Shabbat, so light them after Shabbat ends",
+/** When to light, if it isn't simply tonight's lighting time */
+const whenToLight = (kind: NightKind, night: number): string | null => {
+  switch (kind) {
+    case "weekday":
+      return null;
+    case "friday":
+      return `Light ${night === 1 ? "it" : "them"} before the Shabbat candles`;
+    case "saturday":
+      return "Light after Shabbat ends";
+  }
 };
 
 const sourceNote: Record<LocationSource, string> = {
@@ -133,9 +177,6 @@ const sourceNote: Record<LocationSource, string> = {
   browser: "Using your device's location.",
   manual: "Your chosen city.",
 };
-
-/** "Austin, TX" → "Austin" */
-const shortPlace = (label: string) => label.split(",")[0];
 
 const LightingTimeInfo: FC<{ today: Date; location: UseLocation }> = ({
   today,
@@ -161,11 +202,24 @@ const LightingTimeInfo: FC<{ today: Date; location: UseLocation }> = ({
       <BrowserFailure reason={browser.reason} fallback={location} />
     ) : null;
 
+  const chooseCity = (
+    <Button
+      startIcon={<SearchIcon />}
+      onClick={() => setPicking((open) => !open)}
+      aria-expanded={picking}
+    >
+      Choose a city
+    </Button>
+  );
+
   if (!location) {
     return (
       <LocationCard>
-        <Note emphasis>Where are you lighting? We'll show tonight's time.</Note>
-        <Actions fill>
+        <Typography variant="titleMedium" component="h2">
+          Where are you lighting?
+        </Typography>
+        <Note>We'll show tonight's lighting time.</Note>
+        <Actions>
           <Button
             variant="contained"
             startIcon={<MyLocationIcon />}
@@ -174,13 +228,7 @@ const LightingTimeInfo: FC<{ today: Date; location: UseLocation }> = ({
           >
             Use my location
           </Button>
-          <Button
-            variant="outlined"
-            startIcon={<SearchIcon />}
-            onClick={() => setPicking(true)}
-          >
-            Choose a city
-          </Button>
+          {chooseCity}
         </Actions>
         {browserMessage}
         {picker}
@@ -191,29 +239,28 @@ const LightingTimeInfo: FC<{ today: Date; location: UseLocation }> = ({
   const isSaved = location.source === "manual" || location.source === "browser";
 
   return (
-    <LocationCard>
-      <LocatedTime today={today} location={location} />
-      <Note>{sourceNote[location.source]}</Note>
-      <Actions>
-        {location.source !== "browser" && browser.status !== "locating" && (
-          <Button startIcon={<MyLocationIcon />} onClick={requestBrowserLocation}>
-            {location.label
-              ? `Not in ${shortPlace(location.label)}? Use my location`
-              : "Use my location"}
-          </Button>
-        )}
-        <Button
-          startIcon={<SearchIcon />}
-          onClick={() => setPicking((open) => !open)}
-          aria-expanded={picking}
-        >
-          Choose a city
-        </Button>
-        {isSaved && <Button onClick={resetLocation}>Reset to automatic</Button>}
-      </Actions>
-      {browserMessage}
-      {picker}
-    </LocationCard>
+    <>
+      <LocationCard>
+        <LocatedTime today={today} location={location} />
+        <Note>{sourceNote[location.source]}</Note>
+        <Actions>
+          {location.source !== "browser" && browser.status !== "locating" && (
+            <Button startIcon={<MyLocationIcon />} onClick={requestBrowserLocation}>
+              Use my location
+            </Button>
+          )}
+          {chooseCity}
+          {isSaved && (
+            <Button onClick={resetLocation} aria-label="Reset to automatic location">
+              Reset
+            </Button>
+          )}
+        </Actions>
+        {browserMessage}
+        {picker}
+      </LocationCard>
+      <MyZmanim today={today} location={location} />
+    </>
   );
 };
 
@@ -242,6 +289,13 @@ const BrowserFailure: FC<{
   );
 };
 
+const timeLabel: Record<NightKind, string> = {
+  weekday: "Light at",
+  friday: "Shabbat candles at",
+  saturday: "Shabbat ends at",
+};
+
+/** "Light at 4:26 PM in London", with the time in brass */
 const LocatedTime: FC<{ today: Date; location: LocationInfo }> = ({
   today,
   location,
@@ -255,51 +309,58 @@ const LocatedTime: FC<{ today: Date; location: LocationInfo }> = ({
   const place = location.label ?? "your location";
 
   if (!lighting.time) {
-    return <Text>Couldn't work out tonight's lighting time for {place}.</Text>;
+    return (
+      <Typography variant="titleMedium" component="p">
+        Couldn't work out tonight's lighting time for {place}.
+      </Typography>
+    );
   }
 
   // A time zone only tells us roughly where someone is
-  const time =
-    (location.source === "timezone" ? "about " : "") +
-    // Keep "4:26 PM" on one line
-    formatTime(lighting.time, location.tzid).replace(/\s/g, "\u00a0");
-  switch (lighting.kind) {
-    case "weekday":
-      return (
-        <Text>
-          In {place} one lights at {time} tonight
-        </Text>
-      );
+  const about = location.source === "timezone" ? "about " : "";
+  // Keep "4:26 PM" on one line
+  const time = formatTime(lighting.time, location.tzid).replace(/\s/g, "\u00a0");
 
-    case "friday":
-      return (
-        <>
-          <Text>
-            Shabbat candles in {place} are at {time}
-          </Text>
-          <form
-            target="_blank"
-            rel="noopener" // This is correct, even if TS complains
-            method="POST"
-            action={`https://www.myzmanim.com/search.aspx?q=${location.latitude}%2c${location.longitude}`}
-          >
-            <Button
-              type="submit"
-              variant="outlined"
-              endIcon={<OpenInNewIcon />}
-              sx={{ mt: 1 }}
-            >
-              See all Shabbat times on MyZmanim
-            </Button>
-          </form>
-        </>
-      );
+  return (
+    <Typography
+      variant="titleLarge"
+      component="p"
+      data-lighting-time=""
+      sx={{ textWrap: "balance" }}
+    >
+      {timeLabel[lighting.kind]} {about}
+      <Box component="span" sx={{ color: "primary.main", fontWeight: 500 }}>
+        {time}
+      </Box>{" "}
+      in{"\u00a0"}
+      {place}
+    </Typography>
+  );
+};
 
-    case "saturday":
-      return (
-        <Text>
-          Shabbat ends in {place} at {time}
-        </Text>
-      );
-  }
+/** Friday only: a quiet link to the full Shabbat times */
+const MyZmanim: FC<{ today: Date; location: LocationInfo }> = ({ today, location }) => {
+  const lighting = useMemo(
+    () => getLightingTime(today, location),
+    [today, location]
+  );
+  if (lighting?.kind !== "friday") return null;
+
+  return (
+    <form
+      target="_blank"
+      rel="noopener" // This is correct, even if TS complains
+      method="POST"
+      action={`https://www.myzmanim.com/search.aspx?q=${location.latitude}%2c${location.longitude}`}
+    >
+      <Button
+        type="submit"
+        size="small"
+        endIcon={<OpenInNewIcon />}
+        sx={{ mt: 1.5, color: "text.secondary" }}
+      >
+        See all Shabbat times on MyZmanim
+      </Button>
+    </form>
+  );
 };
