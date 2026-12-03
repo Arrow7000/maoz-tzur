@@ -164,7 +164,13 @@ export const theme = createTheme({
           borderRadius: radius.medium,
           textAlign: "left",
         },
-        option: { minHeight: 44, fontSize: typeScale.body },
+        option: {
+          minHeight: 44,
+          fontSize: typeScale.body,
+          "&.Mui-focused, &.Mui-focused[aria-selected='true']": {
+            backgroundColor: "rgba(200, 172, 108, 0.12)",
+          },
+        },
         noOptions: { fontStyle: "italic", color: creamMuted },
       },
     },
