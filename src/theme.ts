@@ -19,6 +19,12 @@ export const navy = {
 
 export const cream = "#ddddc8";
 
+/** Secondary text, and the switch's off state (cream at 72%) */
+export const creamMuted = "rgba(221, 221, 200, 0.72)";
+
+/** Borders of outlined buttons, chips and inputs (cream at 38%) */
+export const outline = "rgba(221, 221, 200, 0.38)";
+
 /** From the menorah's brass gradients */
 export const brass = {
   light: "#f0e2b6",
@@ -57,8 +63,13 @@ export const typeScale = {
   liturgyWide: "2.2rem", // 35.2px
 };
 
+/** M3-style corner radii: chips, cards (the theme's shape), sheets */
+export const radius = { small: 8, large: 24 };
+
 export const theme = createTheme({
   cssVariables: true,
+  // A cream outline ring on every focused control (MUI's opt-in focus ring)
+  focusVisible: { outlineColor: cream },
   palette: {
     mode: "dark",
     primary: {
@@ -77,7 +88,7 @@ export const theme = createTheme({
     },
     text: {
       primary: cream,
-      secondary: "rgba(221, 221, 200, 0.72)",
+      secondary: creamMuted,
       disabled: "rgba(221, 221, 200, 0.45)",
     },
     divider: "rgba(221, 221, 200, 0.16)",
@@ -105,6 +116,95 @@ export const theme = createTheme({
     button: { textTransform: "none", fontWeight: 600, letterSpacing: "0.01em" },
   },
   components: {
+    // Dark surfaces are tonal (navy steps), not MUI's white elevation overlay
+    MuiPaper: {
+      styleOverrides: { root: { backgroundImage: "none" } },
+    },
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: {
+        root: { borderRadius: 999, minHeight: 40, paddingInline: 20 },
+        text: { paddingInline: 12 },
+        outlined: { borderColor: outline },
+      },
+    },
+    MuiFab: {
+      styleOverrides: {
+        extended: {
+          height: 56,
+          borderRadius: 16,
+          paddingInline: 16,
+          gap: 12,
+        },
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: { height: 40, borderRadius: radius.small, fontSize: typeScale.small },
+        outlined: { borderColor: outline },
+        label: { paddingInline: 14 },
+      },
+    },
+    // An M3 switch: a 52×32 track; the thumb grows when on
+    MuiSwitch: {
+      styleOverrides: {
+        root: { width: 68, height: 48, padding: 8 },
+        switchBase: {
+          padding: 12,
+          color: creamMuted,
+          "&.Mui-checked": { transform: "translateX(20px)", color: brass.ink },
+          "&.Mui-checked .MuiSwitch-thumb": { width: 24, height: 24, margin: 0 },
+          "&.Mui-checked + .MuiSwitch-track": {
+            opacity: 1,
+            backgroundColor: brass.main,
+            borderColor: brass.main,
+          },
+        },
+        thumb: {
+          width: 16,
+          height: 16,
+          margin: 4,
+          boxShadow: "none",
+          transition: "width 150ms, height 150ms, margin 150ms",
+        },
+        track: {
+          boxSizing: "border-box",
+          borderRadius: 16,
+          opacity: 1,
+          backgroundColor: "transparent",
+          border: `2px solid ${creamMuted}`,
+        },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: { notchedOutline: { borderColor: outline } },
+    },
+    // Raised surfaces: one navy step up from the panels
+    MuiDialog: {
+      styleOverrides: { paper: { backgroundColor: navy.raised, borderRadius: radius.large } },
+    },
+    MuiDrawer: {
+      styleOverrides: { paper: { backgroundColor: navy.raised } },
+    },
+    MuiAutocomplete: {
+      styleOverrides: { paper: { backgroundColor: navy.raised } },
+    },
+    // M3 snackbars are inverse: navy on cream
+    MuiSnackbarContent: {
+      styleOverrides: {
+        root: { backgroundColor: cream, color: navy.panel, borderRadius: radius.small },
+      },
+    },
+    MuiLink: {
+      defaultProps: { color: "inherit", underline: "always" },
+      styleOverrides: {
+        root: {
+          textUnderlineOffset: 2,
+          textDecorationColor: outline,
+          "&:hover": { textDecorationColor: "currentColor" },
+        },
+      },
+    },
     MuiCssBaseline: {
       styleOverrides: {
         // Dark ink on brass: readable on cream, dimmed and secondary text alike

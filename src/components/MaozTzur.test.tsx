@@ -1,5 +1,5 @@
 import React from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MaozTzur } from "./MaozTzur";
 
@@ -79,6 +79,22 @@ const click = (name: RegExp) =>
     fireEvent.click(screen.getByRole("button", { name }));
   });
 
+/** The floating button that opens the nusach / language panel */
+const opener = () => screen.getByRole("button", { expanded: false });
+
+const openSelector = () =>
+  act(async () => {
+    opener().focus();
+    fireEvent.click(opener());
+  });
+
+/** Escape closes it, and the page behind becomes reachable again */
+async function closeSelector() {
+  await act(async () => {
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+}
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -272,15 +288,12 @@ describe("Shehecheyanu", () => {
 });
 
 describe("selector", () => {
-  const opener = () => screen.getByRole("button", { expanded: false });
-
   it("shows the current nusach on the opener and marks the selected one", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
     expect(opener().textContent).toContain("Ashkenaz");
-    await act(async () => {
-      fireEvent.click(opener());
-    });
+    await openSelector();
+    screen.getByRole("dialog", { name: "Nusach" });
     expect(
       screen.getByRole("button", { name: /Ashkenaz/, pressed: true })
     ).toBeTruthy();
@@ -288,10 +301,19 @@ describe("selector", () => {
     await click(/^Chabad$/);
     expect(screen.getByRole("button", { name: /Chabad/, pressed: true })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Ashkenaz/, pressed: false })).toBeTruthy();
-    expect(screen.getByRole("button", { expanded: true }).textContent).toContain(
-      "Chabad"
-    );
     expect(localStorage.getItem("savedNusach")).toBe("chabad");
+
+    await closeSelector();
+    expect(opener().textContent).toContain("Chabad");
+    expect(document.activeElement).toBe(opener());
+  });
+
+  it("closes with the close button", async () => {
+    setToday("2026-12-06T12:00:00Z");
+    await renderApp();
+    await openSelector();
+    await click(/^Close$/);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("shows Psalm 30 only for Sefaradi and Edot HaMizrach", async () => {
@@ -299,9 +321,7 @@ describe("selector", () => {
     await renderApp();
     const titles = () => [...document.querySelectorAll(".Section h3")].map((h) => h.textContent);
     expect(titles()).not.toContain("Mizmor Shir Chanukat HaBayit");
-    await act(async () => {
-      fireEvent.click(opener());
-    });
+    await openSelector();
     for (const [name, shown] of [
       [/^Sefaradi$/, true],
       [/^Edot HaMizrach$/, true],
@@ -319,9 +339,7 @@ describe("selector", () => {
     await renderApp();
     const notes = () => document.querySelectorAll(".note");
     expect(notes()).toHaveLength(0);
-    await act(async () => {
-      fireEvent.click(opener());
-    });
+    await openSelector();
     await click(/^Temani$/);
     expect([...notes()].map((n) => n.textContent)).toEqual([
       "This text hasn't yet been checked against a Yemenite siddur.",
@@ -332,9 +350,11 @@ describe("selector", () => {
   it("offers transliteration and English toggles, both off by default", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
-    const switches = screen.getAllByRole("switch");
-    expect(switches.map((s) => s.textContent)).toEqual(["Transliteration", "English"]);
-    switches.forEach((s) => expect(s.getAttribute("aria-checked")).toBe("false"));
+    await openSelector();
+    expect(screen.getAllByRole("switch")).toEqual([
+      screen.getByRole("switch", { name: "Transliteration", checked: false }),
+      screen.getByRole("switch", { name: "English", checked: false }),
+    ]);
     expect(document.querySelector(".extra")).toBeNull();
   });
 });
@@ -366,15 +386,16 @@ describe("transliteration and English", () => {
   it("only offers languages some text has, and shows them under each paragraph", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderWith();
+    await openSelector();
     const toggle = screen.getByRole("switch", { name: /Transliteration/ });
     expect(screen.queryByRole("switch", { name: /English/ })).toBeNull();
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect((toggle as HTMLInputElement).checked).toBe(false);
     expect(screen.queryByText("echad")).toBeNull();
 
     await act(async () => {
       fireEvent.click(toggle);
     });
-    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect((toggle as HTMLInputElement).checked).toBe(true);
     const paragraphs = [...document.querySelectorAll(".paragraph")];
     expect(paragraphs.map((p) => [...p.children].map((c) => c.textContent))).toEqual([
       ["אחד", "echad"],
@@ -392,6 +413,7 @@ describe("transliteration and English", () => {
     await renderWith();
     screen.getByText("shtayim");
 
+    await openSelector();
     await act(async () => {
       fireEvent.click(screen.getByRole("switch", { name: /Transliteration/ }));
     });
@@ -412,6 +434,7 @@ describe("the note that the extra languages are new", () => {
   it("names what's shown, at the bottom of the page", async () => {
     setToday("2026-12-06T12:00:00Z");
     await renderApp();
+    await openSelector();
     const toggle = (name: RegExp) =>
       act(async () => {
         fireEvent.click(screen.getByRole("switch", { name }));
@@ -428,10 +451,12 @@ describe("the note that the extra languages are new", () => {
 
     await toggle(/English/);
     expect(note()?.textContent).toMatch(/^The transliterations are new\./);
+    await closeSelector();
     expect(
       screen.getByRole("link", { name: "Let us know" }).getAttribute("href")
     ).toMatch(/^mailto:/);
 
+    await openSelector();
     await toggle(/Transliteration/);
     expect(note()).toBeNull();
   });
