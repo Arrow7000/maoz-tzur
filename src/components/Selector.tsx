@@ -1,3 +1,4 @@
+import { useLocalStorage } from "../hooks/useLocalStorage";
 import React, { ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Box, ButtonBase, Fade, IconButton } from "@mui/material";
 import { keyframes } from "@emotion/react";
@@ -57,6 +58,8 @@ export function Selector(props: Props) {
   // The label beside the button shows on the first screen, then gets out of
   // the way of the text
   const [nearTop, setNearTop] = useState(true);
+  // Once someone has opened the panel they know what the button does
+  const [seenPanel, setSeenPanel] = useLocalStorage("seenTextOptions");
   useEffect(() => {
     const onScroll = () => setNearTop(window.scrollY < labelScrollLimit);
     onScroll();
@@ -87,11 +90,14 @@ export function Selector(props: Props) {
     <>
       <ButtonBase
         ref={fabRef}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setOpen((o) => !o);
+          if (!seenPanel) setSeenPanel("1");
+        }}
         aria-label={accessibleTitle}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        data-label-shown={nearTop && !open ? "" : undefined}
+        data-label-shown={nearTop && !open && !seenPanel ? "" : undefined}
         sx={{
           position: "fixed",
           zIndex: "fab",
