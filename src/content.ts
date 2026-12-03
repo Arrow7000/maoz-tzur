@@ -249,9 +249,9 @@ export const content: ContentSection[] = [
               "Y'vanim nikb'tzu alai, azai bimei Chashmanim, ufar'tzu chomot migdalai, v'tim'u kol hash'manim. Uminotar kankanim na'asah nes lashoshanim, b'nei vinah y'mei sh'monah kav'u shir ur'nanim.",
               "Chasof z'ro'a kodshecha v'karev ketz hay'shu'ah, n'kom nikmat avadecha me'umah har'sha'ah. Ki ar'chah hasha'ah v'ein ketz limei hara'ah, d'cheh Admon b'tzel Tzalmon, hakem lanu ro'im shiv'ah."
             ],
-            // English: Stanzas 1-5: source UNVERIFIED (old-style wording, not confirmed to be
-            // Singer 1915 or any other PD text): treat as unreviewed. Stanza 6: lightly
-            // reworded from the Sefaria Community Translation (CC0). Needs review
+            // English: Stanzas 1-5: Singer 1915 (PD, via Sefaria), modernised (thee/thou -> You)
+            // and lightly revised. Stanza 6 (not in Singer): lightly reworded from the Sefaria
+            // Community Translation (CC0).
             english: [
               "O Fortress, Rock of my salvation, unto You it is fitting to give praise: let my house of prayer be restored, and there I will offer You thanksgiving, when You shall have prepared a slaughter of the blaspheming foe; then I will complete with song and psalm the dedication of the altar.",
               "My soul was sated with troubles, my strength was spent with sorrow; they embittered my life with hardship under the yoke of Egypt (\"the kingdom of the heifer\"), but with His great hand He brought forth His treasured people, while Pharaoh's host and all his offspring sank like a stone into the deep.",
