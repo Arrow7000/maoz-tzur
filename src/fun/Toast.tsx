@@ -75,6 +75,7 @@ export function Toast({ toast }: { toast: ShownToast | null }) {
             flexGrow: 0,
             minWidth: { xs: 0, sm: 288 },
             maxWidth: 560,
+            textAlign: "start",
             "& .MuiSnackbarContent-message": {
               display: "flex",
               alignItems: "center",
@@ -90,6 +91,8 @@ export function Toast({ toast }: { toast: ShownToast | null }) {
                   dir="auto"
                   sx={{
                     ...typeScale.labelLarge,
+                    flexShrink: 0,
+                    whiteSpace: "nowrap",
                     "&:lang(he)": {
                       fontFamily: "var(--font-hebrew)",
                       fontSize: "1.75rem",

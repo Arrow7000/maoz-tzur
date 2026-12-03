@@ -266,9 +266,6 @@ export const theme = createTheme({
       defaultProps: { elevation: 0 },
       styleOverrides: { root: { backgroundImage: "none" } },
     },
-    MuiButtonBase: {
-      defaultProps: { disableTouchRipple: false },
-    },
     // M3 buttons: 40dp, full pill, label-large
     MuiButton: {
       defaultProps: { disableElevation: true },
