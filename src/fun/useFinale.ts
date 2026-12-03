@@ -15,21 +15,28 @@ function readShownYear(): string | null {
  * Returns what to call once the menorah is fully lit: on the 8th night (once
  * per Chanukah per device) it shows a "חג שמח!" toast and, unless the user
  * prefers less motion, a burst of sparkles from `origin`.
+ *
+ * `replayable` (dev only: a simulated date or a "Replay finale" click) shows
+ * it every time, without reading or writing the once-a-year flag.
  */
 export function useFinale(
   info: ChanukahInfo,
   today: Date,
   showToast: ShowToast,
-  reducedMotion: boolean
+  reducedMotion: boolean,
+  replayable = false
 ) {
   return useCallback(
     (origin?: DOMRect) => {
       const year = finaleYear(today);
-      if (!shouldShowFinale(info, year, readShownYear())) return;
-      try {
-        localStorage.setItem(FINALE_KEY, String(year));
-      } catch {
-        // Private mode etc.: it may show again, which is fine
+      const shownYear = replayable ? null : readShownYear();
+      if (!shouldShowFinale(info, year, shownYear)) return;
+      if (!replayable) {
+        try {
+          localStorage.setItem(FINALE_KEY, String(year));
+        } catch {
+          // Private mode etc.: it may show again, which is fine
+        }
       }
 
       showToast({
@@ -50,6 +57,6 @@ export function useFinale(
           .catch(() => {});
       }
     },
-    [info, today, showToast, reducedMotion]
+    [info, today, showToast, reducedMotion, replayable]
   );
 }

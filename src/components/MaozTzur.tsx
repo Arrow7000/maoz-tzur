@@ -8,7 +8,7 @@ import Section, { ShownLanguages } from "./Section";
 import Footer from "./Footer";
 import { isNusach } from "../helpers";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { useNow } from "../date/now";
+import { useDevNow, useNow } from "../date/now";
 import { toDayKey } from "../date/simulatedDate";
 import { useLocation } from "../location/useLocation";
 import { getChanukahInfo } from "../chanukah";
@@ -90,7 +90,15 @@ export function MaozTzur({ sections = content }: Props) {
   const location = useLocation();
   const reducedMotion = usePrefersReducedMotion();
   const [toast, showToast] = useToast();
-  const onAllLit = useFinale(chanukahInfo, today, showToast, reducedMotion);
+  // Dev only: a simulated date or "Replay finale" can show it again
+  const devNow = useDevNow();
+  const onAllLit = useFinale(
+    chanukahInfo,
+    today,
+    showToast,
+    reducedMotion,
+    devNow.simulated || devNow.replay > 0
+  );
   const { disco, onShamashTap } = useDiscoMode(() =>
     showToast({ text: "Disco chanukiah! 🪩", detail: "For one minute only" })
   );
@@ -103,8 +111,9 @@ export function MaozTzur({ sections = content }: Props) {
     <section className="MaozTzur">
       <div className="MaozTzur__inner">
         <Menorah
-          // A new day (e.g. moved in the dev date panel) relights it from scratch
-          key={toDayKey(today)}
+          // A new day (e.g. moved in the dev date panel) or a dev "Replay
+          // finale" relights it from scratch
+          key={`${toDayKey(today)}#${devNow.replay}`}
           night={chanukahInfo.type === "night" ? chanukahInfo.night : null}
           nusach={nusach}
           onAllLit={onAllLit}

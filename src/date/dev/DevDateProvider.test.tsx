@@ -5,6 +5,9 @@ import { MaozTzur } from "../../components/MaozTzur";
 import { DevDateProvider, SIMULATED_DAY_KEY } from "./DevDateProvider";
 import { readout } from "./DevDatePanel";
 
+const sparkleBurst = vi.fn();
+vi.mock("../../fun/confetti", () => ({ sparkleBurst }));
+
 // Tests run with TZ=UTC (see vite.config.ts)
 
 const london = {
@@ -46,6 +49,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  sparkleBurst.mockClear();
   cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -124,5 +128,67 @@ describe("dev date panel", () => {
     sessionStorage.setItem(SIMULATED_DAY_KEY, "2026-12-06");
     await renderApp();
     screen.getByText(/Tonight one lights 3 candles/);
+  });
+});
+
+describe("8th-night finale in dev", () => {
+  const finaleToast = () =>
+    screen.queryByText("חג שמח!", { selector: ".Toast__text" });
+
+  /** Lets the menorah light (the shamash last), then the lazy sparkles load */
+  const lightUp = async () => {
+    // In steps, so React renders (and schedules what's next) in between
+    for (let i = 0; i < 20; i++) {
+      await act(async () => {
+        vi.advanceTimersByTime(250);
+      });
+    }
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+  };
+
+  beforeEach(() => {
+    // Fake the animation's timers too (replacing the Date-only fakes above)
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.setSystemTime(new Date("2026-12-03T15:30:00Z"));
+    // As if it had already been shown this Chanukah on this device
+    localStorage.setItem("finaleShownYear", "5787");
+  });
+
+  it("plays when moving to the 8th night live, despite the once-a-year flag", async () => {
+    await renderApp();
+    await act(async () => fireEvent.click(chip()));
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText("Simulated date"), {
+        target: { value: "2026-12-10" },
+      });
+    });
+    await lightUp();
+    expect(finaleToast()).toBeNull(); // 7th night
+    expect(screen.queryByRole("button", { name: "Replay finale" })).toBeNull();
+
+    await click(/\+1 day/);
+    expect(chip().textContent).toContain("Night 8");
+    expect(finaleToast()).toBeNull(); // not until the shamash is lit
+    await lightUp();
+    expect(finaleToast()).not.toBeNull();
+    expect(sparkleBurst).toHaveBeenCalledOnce();
+    // A simulated date leaves the real flag alone
+    expect(localStorage.getItem("finaleShownYear")).toBe("5787");
+  });
+
+  it("replays from the dev panel on the 8th night", async () => {
+    sessionStorage.setItem(SIMULATED_DAY_KEY, "2026-12-11");
+    await renderApp();
+    await lightUp();
+    expect(sparkleBurst).toHaveBeenCalledOnce();
+
+    await act(async () => fireEvent.click(chip()));
+    await click(/^Replay finale$/);
+    await lightUp();
+    expect(sparkleBurst).toHaveBeenCalledTimes(2);
+    expect(finaleToast()).not.toBeNull();
   });
 });

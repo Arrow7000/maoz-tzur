@@ -9,6 +9,8 @@ interface Props {
   simulated: boolean;
   /** null: back to the real date */
   setDay: (day: DayKey | null) => void;
+  /** Relight the menorah and show the 8th-night finale again */
+  replayFinale: () => void;
 }
 
 /** e.g. "Night 3 · Sun 6 Dec" */
@@ -29,9 +31,11 @@ export function readout(now: Date): string {
 }
 
 /** A small chip in the top-left corner for moving the app's date (dev only) */
-export function DevDatePanel({ now, simulated, setDay }: Props) {
+export function DevDatePanel({ now, simulated, setDay, replayFinale }: Props) {
   const [open, setOpen] = useState(false);
   const day = toDayKey(now);
+  const info = getChanukahInfo(now);
+  const eighthNight = info.type === "night" && info.night === 8;
 
   return (
     <div
@@ -71,6 +75,11 @@ export function DevDatePanel({ now, simulated, setDay }: Props) {
           <button type="button" disabled={!simulated} onClick={() => setDay(null)}>
             Today
           </button>
+          {eighthNight && (
+            <button type="button" onClick={replayFinale}>
+              Replay finale
+            </button>
+          )}
         </div>
       )}
     </div>
