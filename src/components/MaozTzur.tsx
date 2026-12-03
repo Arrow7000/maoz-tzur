@@ -124,21 +124,32 @@ export function MaozTzur({ sections = content }: Props) {
   return (
     <section className="MaozTzur">
       <div className="MaozTzur__inner">
-        <Menorah
-          // A new day (e.g. moved in the dev date panel) or a dev "Replay
-          // finale" relights it from scratch
-          key={`${toDayKey(today)}#${devNow.replay}`}
-          night={chanukahInfo.type === "night" ? chanukahInfo.night : null}
-          nusach={nusach}
-          onAllLit={onAllLit}
-          disco={disco}
-          onShamashTap={onShamashTap}
-        />
-        <CandleCount
-          today={today}
-          info={chanukahInfo}
-          location={location}
-        />
+        {/* The menorah lights the page: its glow grows with each night */}
+        <header
+          className="MaozTzur__hero"
+          style={
+            {
+              "--glow":
+                chanukahInfo.type === "night" ? 0.3 + (0.7 * chanukahInfo.night) / 8 : 0,
+            } as React.CSSProperties
+          }
+        >
+          <Menorah
+            // A new day (e.g. moved in the dev date panel) or a dev "Replay
+            // finale" relights it from scratch
+            key={`${toDayKey(today)}#${devNow.replay}`}
+            night={chanukahInfo.type === "night" ? chanukahInfo.night : null}
+            nusach={nusach}
+            onAllLit={onAllLit}
+            disco={disco}
+            onShamashTap={onShamashTap}
+          />
+          <CandleCount
+            today={today}
+            info={chanukahInfo}
+            location={location}
+          />
+        </header>
         {shownSections.map((section) => (
           <Section
             key={section.title}
