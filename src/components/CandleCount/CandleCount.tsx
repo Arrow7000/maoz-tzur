@@ -261,7 +261,8 @@ const LocatedTime: FC<{ today: Date; location: LocationInfo }> = ({
   // A time zone only tells us roughly where someone is
   const time =
     (location.source === "timezone" ? "about " : "") +
-    formatTime(lighting.time, location.tzid);
+    // Keep "4:26 PM" on one line
+    formatTime(lighting.time, location.tzid).replace(/\s/g, "\u00a0");
   switch (lighting.kind) {
     case "weekday":
       return (
