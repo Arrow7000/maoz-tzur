@@ -59,18 +59,13 @@ export default function Dreidel({ showToast }: { showToast: ShowToast }) {
       aria-disabled={spinning || undefined}
       title="Spin the dreidel"
       sx={{
-        width: 56,
-        height: 64,
+        width: 72,
+        height: 72,
         mb: 2,
-        borderRadius: 1,
-        opacity: 0.75,
-        transition: (t) =>
-          t.transitions.create(["opacity", "transform", "background-color"]),
-        "&:hover, &.Mui-focusVisible": { opacity: 1, transform: "translateY(-2px)" },
+        opacity: 0.85,
+        transition: (t) => t.transitions.create(["opacity", "background-color"]),
+        "&:hover, &.Mui-focusVisible": { opacity: 1 },
         "&.Dreidel--spinning": { cursor: "progress" },
-        "@media (prefers-reduced-motion: reduce)": {
-          "&:hover, &.Mui-focusVisible": { transform: "none" },
-        },
       }}
     >
       <svg viewBox="0 0 40 56" aria-hidden="true">

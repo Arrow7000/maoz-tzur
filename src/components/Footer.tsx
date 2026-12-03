@@ -27,8 +27,8 @@ function Footer({ showToast, newLanguages = [] }: Props) {
     <Box
       component="section"
       id="footer"
-      // Room so the toasts don't cover it at the bottom of the page
-      sx={{ px: 2, pb: 14 }}
+      // Room at the bottom so the FAB and toasts never cover it
+      sx={{ px: 2, pt: 2, pb: "calc(112px + env(safe-area-inset-bottom))" }}
     >
       {showToast && (
         <Suspense fallback={null}>
@@ -36,29 +36,29 @@ function Footer({ showToast, newLanguages = [] }: Props) {
         </Suspense>
       )}
       <Typography
-        variant="body2"
-        sx={{ mb: 4, lineHeight: 1.8, color: "text.secondary" }}
+        variant="bodyMedium"
+        component="div"
+        sx={{ mb: 4, color: "text.secondary", "& p": { m: 0, mt: 0.5 } }}
       >
-        Made with ❤ by <External href="https://adler.dev">Aron Adler</External>
-        <br />
-        Times calculated with{" "}
-        <External href="https://www.hebcal.com">Hebcal</External>
-        {" · "}
-        <External href="https://github.com/Arrow7000/maoz-tzur">
-          Source on GitHub
-        </External>
-        <br />
-        Texts from{" "}
-        <External href="https://he.wikisource.org/wiki/%D7%94%D7%A0%D7%A8%D7%95%D7%AA_%D7%94%D7%9C%D7%9C%D7%95">
-          Wikisource
-        </External>{" "}
-        (CC BY-SA) and{" "}
-        <External href="https://www.sefaria.org">Sefaria</External>
+        <p>
+          Made with ❤ by <External href="https://adler.dev">Aron Adler</External>
+        </p>
+        <p>
+          Times from <External href="https://www.hebcal.com">Hebcal</External>.
+          Texts from{" "}
+          <External href="https://he.wikisource.org/wiki/%D7%94%D7%A0%D7%A8%D7%95%D7%AA_%D7%94%D7%9C%D7%9C%D7%95">
+            Wikisource
+          </External>{" "}
+          (CC BY-SA) and <External href="https://www.sefaria.org">Sefaria</External>.
+        </p>
+        <p>
+          <External href="https://github.com/Arrow7000/maoz-tzur">Source on GitHub</External>
+        </p>
       </Typography>
       {newLanguages.length > 0 && (
         // A quiet footnote about the transliterations / translations
         <Typography
-          variant="caption"
+          variant="bodySmall"
           component="p"
           className="Footer__textsNote"
           sx={{
@@ -66,7 +66,6 @@ function Footer({ showToast, newLanguages = [] }: Props) {
             mx: "auto",
             mt: -2,
             mb: 4,
-            fontStyle: "italic",
             color: "text.secondary",
           }}
         >

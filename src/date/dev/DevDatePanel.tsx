@@ -53,8 +53,7 @@ export function DevDatePanel({ now, simulated, setDay, replayFinale }: Props) {
       <Chip
         size="small"
         clickable
-        variant={simulated ? "filled" : "outlined"}
-        color={simulated ? "warning" : "default"}
+        variant="outlined"
         aria-expanded={open}
         title={simulated ? "Simulated date (dev only)" : "Date (dev only)"}
         onClick={() => setOpen((o) => !o)}
@@ -65,11 +64,15 @@ export function DevDatePanel({ now, simulated, setDay, replayFinale }: Props) {
           </>
         }
         sx={{
-          height: 28,
-          fontSize: 12,
-          bgcolor: simulated ? undefined : "background.paper",
-          opacity: simulated || open ? 1 : 0.7,
+          height: 24,
+          fontSize: 11,
+          borderRadius: "8px",
+          borderColor: simulated ? m3.primary : m3.outlineVariant,
+          color: simulated ? m3.primary : m3.onSurfaceVariant,
+          bgcolor: m3.surface,
+          opacity: open ? 1 : 0.6,
           "&:hover": { opacity: 1 },
+          "& .MuiChip-label": { px: 1 },
         }}
       />
       {open && (
