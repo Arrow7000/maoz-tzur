@@ -1,7 +1,8 @@
 import React from "react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { holoVariant, Light, lightingOrder, lightingTimes, Menorah } from "./Menorah";
+import { Light, lightingOrder, lightingTimes, Menorah } from "./Menorah";
+import { holoStyle } from "./HoloCard/HoloCard";
 
 /** The lights that are lit, as their `data-light` values */
 function litLights(container: HTMLElement): string[] {
@@ -146,51 +147,73 @@ describe("Menorah", () => {
   });
 });
 
-describe("holoVariant", () => {
-  it("is brass unless asked for another", () => {
-    expect(holoVariant("", null)).toBe("brass");
-    expect(holoVariant("?holo=nope", null)).toBe("brass");
+describe("holoStyle", () => {
+  it("is cosmos unless asked for another", () => {
+    expect(holoStyle("", null)).toBe("cosmos");
+    expect(holoStyle("?holo=nope", null)).toBe("cosmos");
   });
 
   it("takes the query parameter first, then what was chosen this session", () => {
-    expect(holoVariant("?holo=full", "glare")).toBe("full");
-    expect(holoVariant("?x=1", "glare")).toBe("glare");
+    expect(holoStyle("?holo=gold", "radiant")).toBe("gold");
+    expect(holoStyle("?x=1", "altart")).toBe("altart");
   });
 });
 
-describe("Menorah tilting", () => {
+describe("Menorah's card", () => {
   it("tilts towards the pointer, and not at all under reduced motion", () => {
     vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) =>
       setTimeout(() => cb(performance.now()), 16)
     );
     vi.useFakeTimers();
     mockReducedMotion(false);
-    const { container } = render(<Menorah night={2} nusach="ashkenaz" />);
+    const { container, getByTestId } = render(<Menorah night={2} nusach="ashkenaz" />);
     const stage = container.firstElementChild as HTMLElement;
-    const tiltBox = stage.querySelector("svg")!.parentElement as HTMLElement;
+    const card = getByTestId("holo-card");
     stage.getBoundingClientRect = () => new DOMRect(0, 0, 200, 200);
-    // (jsdom has no PointerEvent: a finger, as far as the menorah can tell)
+    // (jsdom has no PointerEvent: a finger, as far as the card can tell)
     const pointer = (type: string) =>
       fireEvent(stage, new MouseEvent(type, { bubbles: true, clientX: 200, clientY: 100 }));
     pointer("pointerdown");
     act(() => {
       vi.advanceTimersByTime(1500);
     });
-    expect(tiltBox.style.transform).toMatch(/rotateY\(12/);
+    // The right edge comes up towards you, and the light falls on the right
+    expect(card.style.transform).toMatch(/rotateY\(-14/);
+    expect(card.style.getPropertyValue("--pointer-x")).toBe("100.00%");
+    expect(card.style.getPropertyValue("--card-opacity")).toBe("1.000");
     pointer("pointerup");
     act(() => {
-      vi.advanceTimersByTime(3000);
+      vi.advanceTimersByTime(4000);
     });
-    expect(tiltBox.style.transform).toBe("");
+    expect(card.style.transform).toBe("");
+    expect(card.style.getPropertyValue("--card-opacity")).toBe("0.000");
     cleanup();
 
     mockReducedMotion(true);
-    const reduced = render(<Menorah night={2} nusach="ashkenaz" />).container;
-    const still = reduced.firstElementChild as HTMLElement;
+    const reduced = render(<Menorah night={2} nusach="ashkenaz" />);
+    const still = reduced.container.firstElementChild as HTMLElement;
     fireEvent(still, new MouseEvent("pointerdown", { bubbles: true, clientX: 200, clientY: 100 }));
     act(() => {
       vi.advanceTimersByTime(1500);
     });
-    expect(still.querySelector("svg")!.parentElement!.style.transform).toBe("");
+    expect(reduced.getByTestId("holo-card").style.transform).toBe("");
+  });
+
+  it("sways once on its own soon after it appears, then settles", () => {
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) =>
+      setTimeout(() => cb(performance.now()), 16)
+    );
+    vi.useFakeTimers();
+    mockReducedMotion(false);
+    const { getByTestId } = render(<Menorah night={2} nusach="ashkenaz" />);
+    const card = getByTestId("holo-card");
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(card.style.transform).toMatch(/rotate/);
+    act(() => {
+      vi.advanceTimersByTime(6000);
+    });
+    expect(card.style.transform).toBe("");
   });
 });

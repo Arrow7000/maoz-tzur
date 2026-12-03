@@ -1,8 +1,8 @@
 import { PointerEvent, useCallback, useEffect, useRef } from "react";
 
 /**
- * Where the light is, as the menorah sees it: `x` and `y` run from -1 (left,
- * top) to 1 (right, bottom), `active` from 0 (at rest) to 1 (being looked at
+ * Where the card is turned: `x` and `y` run from -1 (pointer at the left, top)
+ * to 1 (right, bottom), `active` from 0 (at rest) to 1 (being looked at
  * closely), and `lean` is how far the flames lean, in degrees.
  */
 export interface HoloFrame {
@@ -14,8 +14,14 @@ export interface HoloFrame {
 
 export const REST: HoloFrame = { x: 0, y: 0, active: 0, lean: 0 };
 
-/** Furthest the menorah tilts each way, in degrees */
-export const MAX_TILT = 12;
+/**
+ * Where the light catches the card when nobody's looking at it: from the
+ * upper left. (The same as the defaults in HoloCard's CSS.)
+ */
+export const REST_LIGHT = { x: -0.4, y: -0.55 };
+
+/** Furthest the card tilts each way, in degrees */
+export const MAX_TILT = 14;
 
 const clamp = (n: number, lo = -1, hi = 1) => Math.max(lo, Math.min(hi, n));
 
@@ -78,19 +84,63 @@ const askPermission = (): Permission | undefined =>
         .requestPermission
     : undefined;
 
+/** How long the card sways on its own after it appears, to show it's shiny (ms) */
+const INTRO_DELAY = 700;
+const INTRO_DURATION = 2600;
+
 /**
- * Tilts an element towards the pointer like a holographic card, and on phones
- * with the phone itself, springing back when let go. Spread `stageProps` on a
- * container (with `touch-action: pan-y`, so vertical swipes still scroll),
- * and put `ref` on the element to tilt, inside a parent with a `perspective`.
- *
- * Every frame the tilt is written straight to the element's style, and
- * `paint` is called to move the lighting; nothing re-renders.
+ * Where the intro sway is pointing, `t` from 0 to 1: one slow loop, easing in
+ * and out, as if someone turned the card in their hand once.
  */
-export function useHolo(enabled: boolean, paint: (frame: HoloFrame) => void) {
+export function introPointer(t: number): { x: number; y: number } {
+  const ease = Math.sin(Math.PI * t);
+  const a = 2 * Math.PI * t - Math.PI / 2;
+  return { x: 0.75 * ease * Math.cos(a), y: 0.5 * ease * Math.sin(a) };
+}
+
+const pct = (n: number) => `${n.toFixed(2)}%`;
+
+/**
+ * The CSS custom properties for a frame, which the card's layers read:
+ * `--pointer-x/y` where the light falls (percent of the card),
+ * `--background-x/y` where the foil's patterns are (a narrower range),
+ * `--pointer-from-center/left/top` from 0 to 1, `--card-opacity` how much
+ * the shine is turned up, `--parallax-x/y` which way something floating above
+ * the card shifts (multiply by its height in px), and `--holo-lean`.
+ */
+export function holoVars(f: HoloFrame): Record<string, string> {
+  const rest = 1 - clamp(f.active, 0, 1);
+  const lx = clamp(f.x + rest * REST_LIGHT.x);
+  const ly = clamp(f.y + rest * REST_LIGHT.y);
+  const rad = (MAX_TILT * Math.PI) / 180;
+  return {
+    "--pointer-x": pct(50 + lx * 50),
+    "--pointer-y": pct(50 + ly * 50),
+    "--background-x": pct(50 + lx * 14),
+    "--background-y": pct(50 + ly * 14),
+    "--pointer-from-center": Math.min(1, Math.hypot(lx, ly) / Math.SQRT2).toFixed(3),
+    "--pointer-from-left": ((lx + 1) / 2).toFixed(3),
+    "--pointer-from-top": ((ly + 1) / 2).toFixed(3),
+    "--card-opacity": clamp(f.active, 0, 1).toFixed(3),
+    "--parallax-x": (-Math.sin(f.x * rad)).toFixed(4),
+    "--parallax-y": (-Math.sin(f.y * rad)).toFixed(4),
+    "--holo-lean": `${f.lean.toFixed(2)}deg`,
+  };
+}
+
+/**
+ * Tilts a card towards the pointer like a holographic trading card, and on
+ * phones with the phone itself, springing back when let go. Spread
+ * `stageProps` on a container (with `touch-action: pan-y`, so vertical swipes
+ * still scroll), and put `ref` on the element to tilt, inside a parent with a
+ * `perspective`. The pointed-at corner comes up towards you.
+ *
+ * Every frame the tilt and the light (see `holoVars`) are written straight to
+ * the element's style; nothing re-renders. With `intro`, the card sways once
+ * on its own soon after it appears.
+ */
+export function useHolo(enabled: boolean, { intro = false }: { intro?: boolean } = {}) {
   const ref = useRef<HTMLDivElement>(null);
-  const paintRef = useRef(paint);
-  paintRef.current = paint;
 
   const state = useRef({
     x: { x: 0, v: 0 } as Spring,
@@ -100,6 +150,8 @@ export function useHolo(enabled: boolean, paint: (frame: HoloFrame) => void) {
     pointer: null as null | { id: number; x: number; y: number },
     gyro: null as null | { x: number; y: number },
     gyroRest: null as null | { beta: number; gamma: number },
+    /** When the intro sway started, if it's playing */
+    introStart: 0,
     visible: true,
     frame: 0,
     last: 0,
@@ -108,15 +160,14 @@ export function useHolo(enabled: boolean, paint: (frame: HoloFrame) => void) {
 
   const render = useCallback((f: HoloFrame) => {
     const el = ref.current;
-    if (el) {
-      el.style.transform =
-        f.x === 0 && f.y === 0
-          ? ""
-          : `rotateX(${(-f.y * MAX_TILT).toFixed(3)}deg) rotateY(${(f.x * MAX_TILT).toFixed(3)}deg)`;
-      el.style.setProperty("--holo-active", f.active.toFixed(3));
-      el.style.setProperty("--holo-lean", `${f.lean.toFixed(2)}deg`);
+    if (!el) return;
+    el.style.transform =
+      f.x === 0 && f.y === 0
+        ? ""
+        : `rotateX(${(f.y * MAX_TILT).toFixed(3)}deg) rotateY(${(-f.x * MAX_TILT).toFixed(3)}deg)`;
+    for (const [name, value] of Object.entries(holoVars(f))) {
+      el.style.setProperty(name, value);
     }
-    paintRef.current(f);
   }, []);
 
   const tick = useCallback(
@@ -124,7 +175,13 @@ export function useHolo(enabled: boolean, paint: (frame: HoloFrame) => void) {
       const s = state.current;
       const dt = Math.min((now - (s.last || now - 16)) / 1000, 1 / 30);
       s.last = now;
-      const target = s.pointer ?? (s.visible ? s.gyro : null);
+      let introTarget = null;
+      if (s.introStart) {
+        const t = (now - s.introStart) / INTRO_DURATION;
+        if (t >= 1 || t < 0) s.introStart = 0;
+        else introTarget = introPointer(t);
+      }
+      const target = s.pointer ?? (s.visible ? s.gyro ?? introTarget : null);
       const spring = target ? FOLLOW : RETURN;
       stepSpring(s.x, target?.x ?? 0, dt, spring.stiffness, spring.damping);
       stepSpring(s.y, target?.y ?? 0, dt, spring.stiffness, spring.damping);
@@ -168,6 +225,7 @@ export function useHolo(enabled: boolean, paint: (frame: HoloFrame) => void) {
       s.gyroRest ??= { beta: e.beta, gamma: e.gamma };
       s.gyroRest.beta += (e.beta - s.gyroRest.beta) * GYRO_DRIFT;
       s.gyroRest.gamma += (e.gamma - s.gyroRest.gamma) * GYRO_DRIFT;
+      s.introStart = 0;
       s.gyro = gyroToTilt(e.beta, e.gamma, s.gyroRest, screen.orientation?.angle ?? 0);
       if (s.visible) wake();
     },
@@ -188,7 +246,16 @@ export function useHolo(enabled: boolean, paint: (frame: HoloFrame) => void) {
     }
     // Most phones just send readings; iOS only once asked (see onClick)
     window.addEventListener("deviceorientation", onDeviceOrientation);
+    const introTimer =
+      intro &&
+      setTimeout(() => {
+        if (s.pointer || s.gyro) return;
+        s.introStart = performance.now();
+        wake();
+      }, INTRO_DELAY);
     return () => {
+      if (introTimer) clearTimeout(introTimer);
+      s.introStart = 0;
       observer?.disconnect();
       window.removeEventListener("deviceorientation", onDeviceOrientation);
       cancelAnimationFrame(s.frame);
@@ -202,12 +269,14 @@ export function useHolo(enabled: boolean, paint: (frame: HoloFrame) => void) {
       s.active = { x: 0, v: 0 };
       render(REST);
     };
-  }, [enabled, onDeviceOrientation, render, wake]);
+  }, [enabled, intro, onDeviceOrientation, render, wake]);
 
   const follow = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
       const box = e.currentTarget.getBoundingClientRect();
       if (!box.width || !box.height || !Number.isFinite(e.clientX + e.clientY)) return;
+      // Someone's taken hold of it: no more swaying on its own
+      state.current.introStart = 0;
       state.current.pointer = {
         id: e.pointerId,
         x: clamp(((e.clientX - box.left) / box.width) * 2 - 1),

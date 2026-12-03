@@ -1,7 +1,7 @@
-import React, { FC, useCallback, useEffect, useRef, useState } from "react";
+import React, { FC, useEffect, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
-import { HoloFrame, MAX_TILT, useHolo } from "../hooks/useHolo";
+import { HoloCard } from "./HoloCard/HoloCard";
 
 /**
  * Candle holders are numbered by position, 0 (leftmost) to 7 (rightmost), as
@@ -104,42 +104,6 @@ const JOINTS_Y = ARM_OFFSETS.map((r) => ARM_TOP + r * ARM_DEPTH);
 const ID = "menorah";
 const url = (name: string) => `url(#${ID}-${name})`;
 
-/** A rect over the whole viewBox and then some, for the light to fill */
-const COVER = { x: -8, y: -10, width: 116, height: 118 };
-
-// ----- Holographic variants -----
-
-/**
- * How the menorah catches the light when tilted: `brass` is polished metal
- * only, `glare` adds a hint of iridescence where the light falls, and `full`
- * is a holographic foil. Chosen with `?holo=` (remembered for the session),
- * for comparing them; `brass` otherwise.
- */
-export type HoloVariant = "brass" | "glare" | "full";
-const VARIANTS: HoloVariant[] = ["brass", "glare", "full"];
-const VARIANT_KEY = "holo";
-
-export function holoVariant(search: string, stored: string | null): HoloVariant {
-  const fromUrl = new URLSearchParams(search).get(VARIANT_KEY);
-  const pick = [fromUrl, stored].find((v) => VARIANTS.includes(v as HoloVariant));
-  return (pick as HoloVariant | undefined) ?? "brass";
-}
-
-function readVariant(): HoloVariant {
-  if (typeof window === "undefined") return "brass";
-  try {
-    const variant = holoVariant(
-      window.location.search,
-      sessionStorage.getItem(VARIANT_KEY)
-    );
-    if (new URLSearchParams(window.location.search).has(VARIANT_KEY)) {
-      sessionStorage.setItem(VARIANT_KEY, variant);
-    }
-    return variant;
-  } catch {
-    return "brass";
-  }
-}
 
 // ----- Brass -----
 
@@ -183,40 +147,11 @@ const BANDS: { w: number; color: string; off: number }[] = [
 /** Towards the light, upper left */
 const LIGHT = { x: -0.55, y: -0.83 };
 const TUBE_WIDTH = 2.8;
-/** How far the highlight slides across a tube at full tilt (viewBox units) */
-const TUBE_SHIFT = 0.5;
 
-function bandTransform(off: number, f: HoloFrame): string {
-  const shift = (off / 0.21) * TUBE_SHIFT;
-  const x = off * TUBE_WIDTH * LIGHT.x + f.x * shift;
-  const y = off * TUBE_WIDTH * LIGHT.y + f.y * shift;
-  return `translate(${x.toFixed(3)},${y.toFixed(3)})`;
-}
+const bandTransform = (off: number) =>
+  `translate(${(off * TUBE_WIDTH * LIGHT.x).toFixed(3)},${(off * TUBE_WIDTH * LIGHT.y).toFixed(3)})`;
 
-/** The iridescent and foil colours: soft, like light through a prism */
-const RAINBOW = [
-  "hsl(2,100%,73%)",
-  "hsl(53,100%,69%)",
-  "hsl(93,100%,69%)",
-  "hsl(176,100%,76%)",
-  "hsl(228,100%,74%)",
-  "hsl(283,100%,73%)",
-  "hsl(2,100%,73%)",
-];
-
-/** Glitter for the foil: a fixed scatter of specks, the same every load */
-const SPECKS = (() => {
-  let seed = 7;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  return Array.from({ length: 14 }, () => ({
-    x: rand() * 10,
-    y: rand() * 10,
-    r: 0.08 + rand() * 0.16,
-    o: 0.35 + rand() * 0.65,
-  }));
-})();
-
-const Defs = ({ variant }: { variant: HoloVariant }) => (
+const Defs = () => (
   <defs>
     <linearGradient id={`${ID}-brass`} x1="0" x2="1" y1="0" y2="0">
       {BRASS_STOPS.map(([offset, color]) => (
@@ -239,6 +174,15 @@ const Defs = ({ variant }: { variant: HoloVariant }) => (
       <stop offset="0.4" stopColor="#fff6dc" />
       <stop offset="0.7" stopColor="#c79c4c" />
       <stop offset="1" stopColor="#6a4d1a" />
+    </linearGradient>
+    {/* The round tops of the foot's tiers, seen from above */}
+    <linearGradient id={`${ID}-brass-disc`} x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stopColor="#6a4d1a" />
+      <stop offset="0.3" stopColor="#d9b263" />
+      <stop offset="0.42" stopColor="#fff3cc" />
+      <stop offset="0.55" stopColor="#d6ad5c" />
+      <stop offset="0.8" stopColor="#7a5a20" />
+      <stop offset="1" stopColor="#4a350f" />
     </linearGradient>
     <linearGradient id={`${ID}-wax`} x1="0" x2="1" y1="0" y2="0">
       <stop offset="0" stopColor="#b3a98f" />
@@ -267,80 +211,7 @@ const Defs = ({ variant }: { variant: HoloVariant }) => (
       <stop offset="1" stopColor="#000" stopOpacity="0" />
     </radialGradient>
 
-    {/* The light falling where the pointer is (moved by paintLight) */}
-    <radialGradient id={`${ID}-glare`} gradientUnits="userSpaceOnUse" cx="50" cy="52" r="46">
-      <stop offset="0" stopColor="#fffaf0" stopOpacity="1" />
-      <stop offset="0.22" stopColor="#fff3d6" stopOpacity="0.75" />
-      <stop offset="0.5" stopColor="#fff3d6" stopOpacity="0" />
-      <stop offset="0.75" stopColor="#000" stopOpacity="0.08" />
-      <stop offset="1" stopColor="#000" stopOpacity="0.25" />
-    </radialGradient>
-    <radialGradient id={`${ID}-spot`} gradientUnits="userSpaceOnUse" cx="50" cy="52" r="34">
-      <stop offset="0" stopColor="#fff" />
-      <stop offset="0.5" stopColor="#888" />
-      <stop offset="1" stopColor="#000" />
-    </radialGradient>
-    <mask id={`${ID}-spot-mask`} maskUnits="userSpaceOnUse" {...COVER}>
-      <rect {...COVER} fill={url("spot")} />
-    </mask>
-    {variant !== "brass" && (
-      <linearGradient
-        id={`${ID}-rainbow`}
-        gradientUnits="userSpaceOnUse"
-        spreadMethod="repeat"
-        x1="0"
-        y1="0"
-        x2={variant === "full" ? 34 : 26}
-        y2={variant === "full" ? 46 : 20}
-      >
-        {RAINBOW.map((color, i) => (
-          <stop key={i} offset={i / (RAINBOW.length - 1)} stopColor={color} />
-        ))}
-      </linearGradient>
-    )}
-    {variant === "full" && (
-      <pattern id={`${ID}-specks`} patternUnits="userSpaceOnUse" width="10" height="10">
-        {SPECKS.map((s, i) => (
-          <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#fff" opacity={s.o} />
-        ))}
-      </pattern>
-    )}
   </defs>
-);
-
-/**
- * The light on one layer's brass, kept inside its outline (`shape`): a glare
- * that follows the pointer and, in the other variants, colour in it.
- */
-const Sheen = ({ shape, variant }: { shape: string; variant: HoloVariant }) => (
-  <g className="holo" pointerEvents="none">
-    <mask
-      id={`${ID}-${shape}-mask`}
-      maskUnits="userSpaceOnUse"
-      {...COVER}
-      style={{ maskType: "alpha" }}
-    >
-      <use href={`#${ID}-${shape}`} />
-    </mask>
-    {variant === "full" && (
-      <g className="holo-foil" mask={url(`${shape}-mask`)}>
-        <rect {...COVER} fill={url("rainbow")} />
-      </g>
-    )}
-    <g className="holo-glare" mask={url(`${shape}-mask`)}>
-      <rect {...COVER} fill={url("glare")} />
-    </g>
-    {variant === "glare" && (
-      <g className="holo-iris" mask={url(`${shape}-mask`)}>
-        <rect {...COVER} fill={url("rainbow")} mask={url("spot-mask")} />
-      </g>
-    )}
-    {variant === "full" && (
-      <g className="holo-specks" mask={url(`${shape}-mask`)}>
-        <rect {...COVER} fill={url("specks")} mask={url("spot-mask")} />
-      </g>
-    )}
-  </g>
 );
 
 /** A tulip-shaped cup whose rim is at (x, top) */
@@ -430,33 +301,137 @@ const Flame = ({ x, top, seed }: { x: number; top: number; seed: number }) => (
 
 const VIEWBOX = "0 -3 100 103";
 
+// ----- The foot -----
+
 /**
- * Depth of each layer in front of the stem and branches, in CSS px: tilting
- * shifts nearer layers further, for parallax. (Shifted by paintLight rather
- * than with real 3D, which Chrome draws blurry.)
+ * The foot is turned, seen from a little above: each tier is a short cylinder
+ * whose round top shows as an ellipse this much flatter than a circle.
  */
-const PERSPECTIVE = 700;
-const DEPTH = { floor: -14, body: 0, candles: 6, flames: 14 };
+const FOOT_VIEW = 0.17;
+
+/**
+ * One tier of the foot: a cylinder of radius `r` whose top face is centred on
+ * (CX, top), `h` tall. Its front face is shaded like the stem, its top lit,
+ * with a bright edge where it turns from top to front.
+ */
+const Tier = ({ top, r, h }: { top: number; r: number; h: number }) => {
+  const ry = r * FOOT_VIEW;
+  const l = CX - r;
+  const rt = CX + r;
+  return (
+    <g>
+      {/* Where it sits, a shadow on what's below */}
+      <ellipse cx={CX} cy={top + h + 0.5} rx={r + 0.8} ry={ry + 0.5} fill="#1c1404" opacity={0.55} />
+      <path
+        d={`M${l},${top} L${l},${top + h} A${r},${ry} 0 0 0 ${rt},${top + h} L${rt},${top} A${r},${ry} 0 0 1 ${l},${top} Z`}
+        fill={url("brass")}
+      />
+      <path
+        d={`M${l + 0.3},${top + h} A${r - 0.3},${ry - 0.1} 0 0 0 ${rt - 0.3},${top + h}`}
+        fill="none"
+        stroke="#2a1e08"
+        strokeWidth={0.5}
+        strokeOpacity={0.7}
+      />
+      <ellipse cx={CX} cy={top} rx={r} ry={ry} fill={url("brass-disc")} />
+      <path
+        d={`M${l + 0.2},${top} A${r - 0.2},${ry - 0.05} 0 0 0 ${rt - 0.2},${top}`}
+        fill="none"
+        stroke="#fff6dc"
+        strokeWidth={0.35}
+        strokeOpacity={0.85}
+      />
+    </g>
+  );
+};
+
+/** Lines and beads engraved round a tier's front, `y` down from its top */
+const Engraving = ({ top, r, y }: { top: number; r: number; y: number[] }) => {
+  const ry = r * FOOT_VIEW;
+  const rr = r - 1.2;
+  const beads = [0.18, 0.32, 0.5, 0.68, 0.82].map((t) => Math.PI * t);
+  return (
+    <g>
+      {y.map((dy, i) => (
+        <path
+          key={dy}
+          d={`M${CX - rr},${top + dy} A${rr},${ry} 0 0 0 ${CX + rr},${top + dy}`}
+          fill="none"
+          stroke={i === y.length - 1 ? "#f6ecc9" : "#3a2a0c"}
+          strokeOpacity={i === y.length - 1 ? 0.3 : 0.8}
+          strokeWidth={0.3}
+        />
+      ))}
+      {beads.map((t) => (
+        <circle
+          key={t}
+          cx={CX - rr * Math.cos(t)}
+          cy={top + (y[0] + y[1]) / 2 + ry * Math.sin(t)}
+          r={0.42}
+          fill="#3a2a0c"
+        />
+      ))}
+    </g>
+  );
+};
+
+const PLINTH = { top: 91.4, r: 19, h: 3.6 };
+const STEP = { top: 87.6, r: 13.6, h: 2.6 };
+const BELL = { top: STEM_BOTTOM + 1, r: 9.6, base: 87.1 };
+
+/** The turned foot: a flared bell on two stepped round tiers */
+const Foot = () => {
+  const bry = BELL.r * FOOT_VIEW;
+  return (
+    <g>
+      <Tier {...PLINTH} />
+      <Engraving top={PLINTH.top} r={PLINTH.r} y={[1.3, 2.3, 2.6]} />
+      <Tier {...STEP} />
+      {/* The bell, flaring from the stem down to the step */}
+      <ellipse cx={CX} cy={BELL.base + 0.4} rx={BELL.r + 0.6} ry={bry + 0.4} fill="#1c1404" opacity={0.5} />
+      <path
+        d={`M${CX - 2.4},${BELL.top} C${CX - 2.6},${BELL.top + 2.6} ${CX - 5.8},${BELL.base - 1.1} ${CX - BELL.r},${BELL.base} A${BELL.r},${bry} 0 0 0 ${CX + BELL.r},${BELL.base} C${CX + 5.8},${BELL.base - 1.1} ${CX + 2.6},${BELL.top + 2.6} ${CX + 2.4},${BELL.top} Z`}
+        fill={url("brass")}
+      />
+      <path
+        d={`M${CX - BELL.r + 0.3},${BELL.base - 0.1} A${BELL.r - 0.3},${bry} 0 0 0 ${CX + BELL.r - 0.3},${BELL.base - 0.1}`}
+        fill="none"
+        stroke="#fff6dc"
+        strokeOpacity={0.6}
+        strokeWidth={0.35}
+      />
+      {/* A collar where the stem meets the foot */}
+      <ellipse cx={CX} cy={STEM_BOTTOM + 0.4} rx={4.4} ry={1.9} fill="#2e2108" opacity={0.6} />
+      <ellipse cx={CX} cy={STEM_BOTTOM} rx={4.2} ry={1.7} fill={url("brass-ball")} />
+    </g>
+  );
+};
+
+/**
+ * Depth of each layer above the card, in CSS px: as the card turns, nearer
+ * layers shift further, for parallax (see `--parallax-x/y` in HoloCard).
+ */
+const DEPTH = { body: 0, candles: 1.2, flames: 2.5 };
 
 interface MenorahSvgProps {
   armStyle: ArmStyle;
   lit: Set<Light>;
   disco: boolean;
-  variant: HoloVariant;
   onShamashTap?: () => void;
 }
 
 /**
- * The menorah, drawn as stacked layers that tilt together: the shadow on the
- * floor, the brass body, the candles in their cups, and the flames.
+ * The menorah, drawn as stacked layers: its shadow and brass body, the
+ * candles in their cups, and the flames.
  */
-const MenorahLayers = ({ armStyle, lit, disco, variant, onShamashTap }: MenorahSvgProps) => {
+const MenorahLayers = ({ armStyle, lit, disco, onShamashTap }: MenorahSvgProps) => {
   const shamashTop = ARM_TOP - SHAMASH_RAISE;
   const holders = [
     ...HOLDER_X.map((x, i) => ({ light: i as Light, x, top: ARM_TOP - CUP_HEIGHT, seed: i + 1 })),
     { light: "shamash" as Light, x: CX, top: shamashTop, seed: 0 },
   ];
   const hidden = { "aria-hidden": true, focusable: false } as const;
+  const depth = (z: number) => ({ "--z": z }) as React.CSSProperties;
   return (
     <>
       {/* The stem and branches, which also give the stage its size */}
@@ -468,77 +443,55 @@ const MenorahLayers = ({ armStyle, lit, disco, variant, onShamashTap }: MenorahS
         aria-label={`${disco ? "Disco menorah" : "Menorah"} with ${lit.size} light${lit.size === 1 ? "" : "s"} lit`}
         data-arms={armStyle}
       >
-        <Defs variant={variant} />
-        <g id={`${ID}-body`}>
-          {/* Branches */}
-          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-            {BANDS.map((band, b) => (
-              <g key={b} data-band={b} transform={bandTransform(band.off, { x: 0, y: 0, active: 0, lean: 0 })}>
-                {ARM_OFFSETS.map((r) => (
-                  <path
-                    key={r}
-                    d={armPath(r, armStyle)}
-                    stroke={band.color}
-                    strokeWidth={TUBE_WIDTH * band.w}
-                  />
-                ))}
-              </g>
-            ))}
-          </g>
+        <Defs />
+        {/* Its shadow on the card, soft and wide, darkest right under it */}
+        <ellipse cx={CX} cy={PLINTH.top + PLINTH.h + 0.6} rx={30} ry={4.2} fill={url("floor")} />
+        <ellipse cx={CX} cy={PLINTH.top + PLINTH.h + 0.4} rx={21} ry={2.6} fill={url("floor")} />
 
-          {/* Stem, with a knob at each joint */}
-          <rect
-            x={CX - 2.2}
-            y={shamashTop + CUP_HEIGHT - 0.5}
-            width={4.4}
-            height={STEM_BOTTOM - shamashTop - CUP_HEIGHT + 0.5}
-            fill={url("brass")}
-          />
-          {JOINTS_Y.map((y) => (
-            <g key={y}>
-              <ellipse cx={CX} cy={y + 0.35} rx={3.7} ry={1.8} fill="#2e2108" opacity={0.6} />
-              <ellipse cx={CX} cy={y} rx={3.6} ry={1.7} fill={url("brass-ball")} />
+        {/* Branches */}
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          {BANDS.map((band, b) => (
+            <g key={b} transform={bandTransform(band.off)}>
+              {ARM_OFFSETS.map((r) => (
+                <path
+                  key={r}
+                  d={armPath(r, armStyle)}
+                  stroke={band.color}
+                  strokeWidth={TUBE_WIDTH * band.w}
+                />
+              ))}
             </g>
           ))}
-
-          {/* Stepped, turned base with an engraved band */}
-          <ellipse cx={CX} cy={STEM_BOTTOM} rx={5.2} ry={2} fill={url("brass-ball")} />
-          <path
-            d={`M${CX - 4.5},${STEM_BOTTOM + 1} L${CX + 4.5},${STEM_BOTTOM + 1} L${CX + 10},88 L${CX - 10},88 Z`}
-            fill={url("brass")}
-          />
-          <rect x={CX - 14} y={87.6} width={28} height={3.6} rx={0.6} fill={url("brass")} />
-          <rect x={CX - 13.6} y={87.6} width={27.2} height={0.6} rx={0.3} fill={url("brass-top")} />
-          <rect x={CX - 19} y={91} width={38} height={5.4} rx={1} fill={url("brass")} />
-          <rect x={CX - 18.5} y={91} width={37} height={0.7} rx={0.35} fill={url("brass-top")} />
-          <rect x={CX - 19} y={95.8} width={38} height={0.6} rx={0.3} fill="#2a1e08" opacity={0.7} />
-          <line x1={CX - 17} x2={CX + 17} y1={93.4} y2={93.4} stroke="#3a2a0c" strokeWidth={0.35} />
-          <line x1={CX - 17} x2={CX + 17} y1={94.4} y2={94.4} stroke="#3a2a0c" strokeWidth={0.35} />
-          <line x1={CX - 17} x2={CX + 17} y1={94.75} y2={94.75} stroke="#f6ecc9" strokeOpacity={0.35} strokeWidth={0.25} />
-          {[-12, -6, 0, 6, 12].map((dx) => (
-            <circle key={dx} cx={CX + dx} cy={93.9} r={0.45} fill="#3a2a0c" />
-          ))}
         </g>
-        <Sheen shape="body" variant={variant} />
+
+        {/* Stem, with a knob at each joint */}
+        <rect
+          x={CX - 2.2}
+          y={shamashTop + CUP_HEIGHT - 0.5}
+          width={4.4}
+          height={STEM_BOTTOM - shamashTop - CUP_HEIGHT + 0.5}
+          fill={url("brass")}
+        />
+        {JOINTS_Y.map((y) => (
+          <g key={y}>
+            <ellipse cx={CX} cy={y + 0.35} rx={3.7} ry={1.8} fill="#2e2108" opacity={0.6} />
+            <ellipse cx={CX} cy={y} rx={3.6} ry={1.7} fill={url("brass-ball")} />
+          </g>
+        ))}
+
+        <Foot />
       </svg>
 
-      <svg className="layer" viewBox={VIEWBOX} data-z={DEPTH.floor} {...hidden}>
-        <ellipse cx={CX} cy={97.6} rx={28} ry={2.2} fill={url("floor")} />
-      </svg>
-
-      <svg className="layer" viewBox={VIEWBOX} data-z={DEPTH.candles} {...hidden}>
+      <svg className="layer" viewBox={VIEWBOX} style={depth(DEPTH.candles)} {...hidden}>
         {holders.map((h) => (
           <Candle key={h.light} {...h} lit={lit.has(h.light)} />
         ))}
-        <g id={`${ID}-cups`}>
-          {holders.map((h) => (
-            <Cup key={h.light} x={h.x} top={h.top} />
-          ))}
-        </g>
-        <Sheen shape="cups" variant={variant} />
+        {holders.map((h) => (
+          <Cup key={h.light} x={h.x} top={h.top} />
+        ))}
       </svg>
 
-      <svg className="layer layer--flames" viewBox={VIEWBOX} data-z={DEPTH.flames} {...hidden}>
+      <svg className="layer layer--flames" viewBox={VIEWBOX} style={depth(DEPTH.flames)} {...hidden}>
         {holders.map(
           (h) => lit.has(h.light) && <Flame key={h.light} x={h.x} top={h.top} seed={h.seed} />
         )}
@@ -560,64 +513,7 @@ const MenorahLayers = ({ armStyle, lit, disco, variant, onShamashTap }: MenorahS
   );
 };
 
-/**
- * Moves the light on the brass for a frame of tilt: the highlights slide
- * across the stem, cups and branches, and the glare follows the pointer.
- * Touches only SVG attributes, so nothing re-renders.
- */
-function paintLight(root: HTMLElement | null, f: HoloFrame) {
-  if (!root) return;
-  const set = (selector: string, attr: string, value: string) =>
-    root.querySelector(selector)?.setAttribute(attr, value);
-  const t = (x: number, y: number) => `translate(${x.toFixed(4)} ${y.toFixed(4)})`;
-
-  // Nearer layers shift further as it turns
-  const sx = Math.sin((f.x * MAX_TILT * Math.PI) / 180);
-  const sy = Math.sin((f.y * MAX_TILT * Math.PI) / 180);
-  root.querySelectorAll<SVGSVGElement>("svg[data-z]").forEach((svg) => {
-    const z = Number(svg.dataset.z);
-    svg.style.transform =
-      f.x === 0 && f.y === 0 ? "" : `translate(${(z * sx).toFixed(2)}px,${(z * sy).toFixed(2)}px)`;
-  });
-
-  set(`#${ID}-brass`, "gradientTransform", t(f.x * 0.12, 0));
-  set(`#${ID}-brass-top`, "gradientTransform", t(f.x * 0.14, 0));
-  set(`#${ID}-brass-ball`, "gradientTransform", t(f.x * 0.16, f.y * 0.14));
-  root.querySelectorAll<SVGGElement>("[data-band]").forEach((g) => {
-    g.setAttribute("transform", bandTransform(BANDS[Number(g.dataset.band)].off, f));
-  });
-  // The pointer's place on the menorah, in viewBox units
-  const cx = (50 + f.x * 38).toFixed(2);
-  const cy = (52 + f.y * 38).toFixed(2);
-  for (const id of ["glare", "spot"]) {
-    set(`#${ID}-${id}`, "cx", cx);
-    set(`#${ID}-${id}`, "cy", cy);
-  }
-  set(`#${ID}-rainbow`, "gradientTransform", t(f.x * 22 + f.y * 9, f.y * 16));
-  set(`#${ID}-specks`, "patternTransform", t(f.x * 1.3, f.y * 1.3));
-}
-
-const Stage = styled.div`
-  width: 180px;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 16px 0 0;
-  /* Sideways drags tilt the menorah; vertical swipes still scroll */
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-
-  @media (min-width: 850px) {
-    width: 210px;
-  }
-`;
-
-const Scene = styled.div`
-  perspective: ${PERSPECTIVE}px;
-`;
-
-const TiltBox = styled.div`
+const Art = styled.div`
   position: relative;
 
   .layer {
@@ -628,37 +524,20 @@ const TiltBox = styled.div`
     pointer-events: none;
   }
 
-  /* Every layer but the body sits exactly over it */
+  /* Every layer but the body sits exactly over it, a little nearer */
   .layer:not(.layer--body) {
     position: absolute;
     inset: 0;
     height: 100%;
+    transform: translate(
+      calc(var(--parallax-x, 0) * var(--z, 0) * 1px),
+      calc(var(--parallax-y, 0) * var(--z, 0) * 1px)
+    );
   }
 
   .shamash-target {
     pointer-events: all;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  /* The light on the brass, only while it's being tilted */
-  .holo-glare {
-    mix-blend-mode: overlay;
-    opacity: var(--holo-active, 0);
-  }
-
-  .holo-iris {
-    mix-blend-mode: color-dodge;
-    opacity: calc(var(--holo-active, 0) * 0.65);
-  }
-
-  .holo-foil {
-    mix-blend-mode: color;
-    opacity: calc(0.3 + var(--holo-active, 0) * 0.35);
-  }
-
-  .holo-specks {
-    mix-blend-mode: color-dodge;
-    opacity: calc(var(--holo-active, 0) * 0.9);
   }
 
   .lean {
@@ -679,8 +558,6 @@ const TiltBox = styled.div`
     animation: menorah-flicker 2s ease-in-out infinite;
   }
 
-  /* (Not the wax's glow: animating anything in the candles' layer makes the
-     browser draw it blurry while tilted) */
   .glow {
     animation:
       menorah-glow-in 0.6s ease-out both,
@@ -767,10 +644,6 @@ const TiltBox = styled.div`
       animation: none;
     }
 
-    .holo {
-      display: none;
-    }
-
     /* Neon, but holding still */
     &.disco .layer {
       animation: none;
@@ -798,6 +671,7 @@ interface MenorahProps {
 /** How long a flame takes to flare up, after it's lit (see menorah-ignite) */
 const IGNITE_DURATION = 450;
 
+/** Tonight's menorah, lighting up candle by candle, on a holographic card */
 export const Menorah: FC<MenorahProps> = ({
   night,
   nusach,
@@ -809,36 +683,30 @@ export const Menorah: FC<MenorahProps> = ({
   const litCount = useLitCount(night, reducedMotion);
   const total = lightingOrder(night).length;
   const lit = new Set(lightingOrder(night).slice(0, litCount));
-  const [variant] = useState(readVariant);
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const paint = useCallback((f: HoloFrame) => paintLight(sceneRef.current, f), []);
-  const holo = useHolo(!reducedMotion, paint);
+  const artRef = useRef<HTMLDivElement>(null);
 
   const onAllLitRef = useRef(onAllLit);
   onAllLitRef.current = onAllLit;
   useEffect(() => {
     if (total === 0 || litCount < total) return;
     const timer = setTimeout(
-      () => onAllLitRef.current?.(sceneRef.current?.getBoundingClientRect()),
+      () => onAllLitRef.current?.(artRef.current?.getBoundingClientRect()),
       reducedMotion ? 0 : IGNITE_DURATION + 150
     );
     return () => clearTimeout(timer);
   }, [litCount, total, reducedMotion]);
 
   return (
-    <Stage {...holo.stageProps} data-holo={variant}>
-      <Scene ref={sceneRef}>
-        <TiltBox ref={holo.ref} className={disco ? "disco" : undefined}>
-          {/* Chabad follow the Rambam's drawing, with straight branches */}
-          <MenorahLayers
-            armStyle={nusach === "chabad" ? "straight" : "curved"}
-            lit={lit}
-            disco={disco}
-            variant={variant}
-            onShamashTap={onShamashTap}
-          />
-        </TiltBox>
-      </Scene>
-    </Stage>
+    <HoloCard interactive={!reducedMotion}>
+      <Art ref={artRef} className={disco ? "disco" : undefined}>
+        {/* Chabad follow the Rambam's drawing, with straight branches */}
+        <MenorahLayers
+          armStyle={nusach === "chabad" ? "straight" : "curved"}
+          lit={lit}
+          disco={disco}
+          onShamashTap={onShamashTap}
+        />
+      </Art>
+    </HoloCard>
   );
 };
