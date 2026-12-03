@@ -1,73 +1,88 @@
-.Section {
-    margin-bottom: 56px;
-}
+/*
+ * A text: its title, then the liturgy on an M3 surface-container card
+ * (full-width on phones, 28dp corners from 600px). The Hebrew is the hero;
+ * transliteration and English sit right under each Hebrew paragraph.
+ */
 
-.title {
-    text-align: center;
+.Section {
+    margin-bottom: 48px;
 }
 
 .Section .title {
+    text-align: center;
     padding: 0 16px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
-.Section h3 {
-    margin: 0 0 4px;
+.Section h2 {
+    margin: 0;
     font-family: var(--font-ui);
     font-size: var(--md-sys-typescale-headline-small-size);
-    font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: 0.01em;
+    line-height: var(--md-sys-typescale-headline-small-line-height);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-wrap: balance;
     color: var(--md-sys-color-on-surface);
 }
 
-.Section h4 {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.5;
+.Section__subtitle {
+    margin: 4px 0 0;
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    text-wrap: balance;
     color: var(--md-sys-color-on-surface-variant);
-}
-
-/* An instruction above a text, e.g. when to say Shehecheyanu */
-.title--text {
-    margin: 1.5em 0 0;
-    font-size: 1rem;
-    font-style: italic;
-    line-height: 1.5;
-    color: var(--md-sys-color-on-surface-variant);
-}
-
-.text {
-    text-align: justify;
-    margin-top: 1em;
-    margin-bottom: 1em;
 }
 
 .text__area {
     background-color: var(--md-sys-color-surface-container-low);
-    padding: 8px 16px;
-    transition: background-color .1s, border-color .1s, color .1s;
+    padding: 8px 20px 24px;
+}
+
+/* An instruction above a text, e.g. when to say Shehecheyanu */
+.title--text {
+    margin: 32px 0 0;
+    text-align: center;
+    font-size: var(--md-sys-typescale-title-small-size);
+    line-height: var(--md-sys-typescale-title-small-line-height);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+    font-weight: 500;
+    color: var(--md-sys-color-primary);
+}
+
+.paragraph {
+    margin-top: 24px;
+}
+
+.text {
+    margin: 0;
 }
 
 .hebrew {
     font-family: var(--font-hebrew);
-    font-size: 1.6rem;
-    line-height: 1.5;
+    font-size: 1.625rem;
+    line-height: 1.6;
+    letter-spacing: 0;
+    word-spacing: 0.08em;
+    text-align: justify;
+    /* Avoid a lone word on the last line */
+    text-wrap: pretty;
     direction: rtl;
 }
 
 /* Transliteration / English under each Hebrew paragraph */
 .extra {
-    font-size: 1rem;
-    line-height: 1.55;
+    margin-top: 8px;
     direction: ltr;
     text-align: left;
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+    letter-spacing: 0.01em;
     color: var(--md-sys-color-on-surface-variant);
-    margin-top: -0.4em;
 }
 
 .extra + .extra {
-    margin-top: 0;
+    margin-top: 4px;
 }
 
 .extra--transliteration {
@@ -75,18 +90,22 @@
 }
 
 .extra--english {
-    font-family: var(--font-ui);
-    font-size: 1.0625rem;
+    color: var(--md-sys-color-on-surface);
+}
+
+/* With either extra shown, the Hebrew paragraphs need more air between them */
+.paragraph:has(.extra) + .paragraph {
+    margin-top: 32px;
 }
 
 /* A short caveat under a text, e.g. not yet checked for this nusach */
 .note {
-    font-size: 0.8125rem;
-    font-style: italic;
-    line-height: 1.5;
+    margin: 16px 0 0;
     text-align: left;
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
     color: var(--md-sys-color-on-surface-variant);
-    margin: -0.4em 0 1em;
 }
 
 /* First-night-only text (Shehecheyanu) on later nights: still readable */
@@ -95,34 +114,30 @@
 }
 
 .Subsection--dimmed {
-    opacity: 0.4;
+    opacity: 0.45;
 }
 
 @media (min-width: 600px) {
     .Section {
-        margin-bottom: 120px;
+        margin-bottom: 72px;
     }
-    .Section h3 {
+    .Section h2 {
         font-size: var(--md-sys-typescale-headline-medium-size);
+        line-height: var(--md-sys-typescale-headline-medium-line-height);
     }
-    .Section h4,
-    .title--text {
-        font-size: 1.125rem;
+    .text__area {
+        border-radius: 28px;
+        padding: 16px 48px 40px;
+    }
+    .paragraph {
+        margin-top: 32px;
     }
     .hebrew {
-        font-size: 2.2rem;
+        font-size: 2.125rem;
+        line-height: 1.55;
     }
     .extra {
         font-size: 1.125rem;
-    }
-    .extra--english {
-        font-size: 1.3125rem;
-    }
-    .note {
-        font-size: 0.875rem;
-    }
-    .text__area {
-        border-radius: var(--mui-shape-borderRadius);
-        padding: 16px 50px;
+        line-height: 1.75rem;
     }
 }

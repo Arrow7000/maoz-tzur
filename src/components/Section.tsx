@@ -22,10 +22,10 @@ function Section({ section, nusach, languages, firstNightPassed }: Props) {
   const { title, subtitle, content } = section;
 
   return (
-    <div className="Section">
+    <section className="Section" aria-label={title || undefined}>
       <div className="title">
-        {title && <h3>{title}</h3>}
-        {subtitle && <h4>{subtitle}</h4>}
+        {title && <h2>{title}</h2>}
+        {subtitle && <p className="Section__subtitle">{subtitle}</p>}
       </div>
       <div className="text__area">
         {content.map((item, i) => {
@@ -41,7 +41,7 @@ function Section({ section, nusach, languages, firstNightPassed }: Props) {
               data-dimmed={dimmed ? "" : undefined}
             >
               {item.title ? (
-                <h6 className="title title--text">{item.title}</h6>
+                <p className="title title--text">{item.title}</p>
               ) : null}
               {variant.hebrew.map((hebrew, j) => (
                 <div key={j} className="paragraph">
@@ -72,7 +72,7 @@ function Section({ section, nusach, languages, firstNightPassed }: Props) {
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }
 
