@@ -91,13 +91,19 @@
 Current verdict: the site looks amateurish. The buttons, toggles, panel borders and selector all look hand-styled and inconsistent.
 
 - [ ] **Adopt a Material Design component library.** Material inspired the original round floating button that opens the versions panel, and it suits a simple single-page site. Options to weigh: MUI (React, mature, themeable; heavier bundle), Material Web components (`@material/web`, Material 3, framework-agnostic web components) or a lighter M3-styled kit. Check how each library's bundle size compares with today's small site.
-    - Keep the current colour scheme as the theme: dark navy background (`#000011` / `#223`), cream `#ddddc8` foreground, brass accents from the new menorah. Use a dark M3 theme seeded from these.
-    - Restyle with real components: a FAB for the nusach/language panel (bottom sheet on mobile, side sheet or dialog on desktop), segmented buttons or chips for nusach, switches for transliteration/English, cards or list items for the location block ("Not in X?", city picker as an autocomplete), text buttons for links, snackbars for toasts (dreidel, 8th night).
-    - Typography: revisit Open Sans. Pick a proper Hebrew face for the liturgy (e.g. Frank Ruhl Libre / David Libre / Taamey Frank for nikud quality) and a matching Latin face. Use a consistent type scale.
-    - Consistent spacing, elevation and motion tokens instead of ad-hoc CSS.
+    - [x] Dec 2026: chose MUI (`@mui/material` with Emotion; styled-components still used alongside). Adds about 95 KB raw / 33 KB gzip to the main bundle.
+    - [x] Keep the current colour scheme as the theme: dark navy background (`#000011` / `#223`), cream `#ddddc8` foreground, brass accents from the new menorah. Use a dark M3 theme seeded from these. (Dec 2026: `src/theme.ts`, a dark MUI theme with brass `#c8ac6c` as primary; `cssVariables` puts the palette on :root as `--mui-palette-*` for the plain CSS files, plus `--font-*` and `--type-*` tokens. CssBaseline replaced the old normalize.css / main.css)
+    - [ ] Restyle with real components: a FAB for the nusach/language panel (bottom sheet on mobile, side sheet or dialog on desktop), segmented buttons or chips for nusach, switches for transliteration/English, cards or list items for the location block ("Not in X?", city picker as an autocomplete), text buttons for links, snackbars for toasts (dreidel, 8th night).
+    - [x] Typography: revisit Open Sans. Pick a proper Hebrew face for the liturgy (e.g. Frank Ruhl Libre / David Libre / Taamey Frank for nikud quality) and a matching Latin face. Use a consistent type scale. (Dec 2026: self-hosted via `@fontsource`: Source Sans 3 for UI and transliteration, Frank Ruhl Libre for headings and English; one type scale in `src/theme.ts`. Frank Ruhl Libre is on trial for the Hebrew too, to compare with Shofar: switch back with the `hebrew` line in `fonts` in `src/theme.ts`)
+    - [ ] Consistent spacing, elevation and motion tokens instead of ad-hoc CSS. (Dec 2026: spacing 8px and radius 12px are in the theme; the hand-styled pieces still need converting)
 - [ ] **Menorah and dreidel art.** The current SVGs read as hand-drawn, and tilting the menorah reveals that it's flat 2D. Options:
     - real 3D: a small three.js / `<model-viewer>` scene with a glTF menorah (brass PBR material, emissive flames, bloom), lazy-loaded with the 2D SVG as fallback/poster; mind the bundle size and battery
     - pseudo-3D: layered SVG/CSS with parallax depth per layer (branches, candles, flames, base on separate planes), so the tilt reveals depth without WebGL
     - professionally drawn illustration (commissioned or licensed) in a consistent style, with the tilt toned down to a subtle parallax
     - Whatever we choose: keep the halachic lighting order, flicker, reduced-motion support and the Chabad straight-branch variant.
 - [ ] Dreidel: match whatever art direction the menorah takes (3D spin would be fun if we go the three.js route).
+
+## Other minor
+
+- [x] the text selection background colour is too close to the text colour and makes it unreadable when selected – might not apply anymore after we adopt material design (Dec 2026: dark text on brass, in the theme's CssBaseline overrides)
+- [x] let's move the "The transliterations and translations are new" caveat to somewhere at the bottom, not in the middle between other things, and only display it if the user has the problematic thing selected/displayed. (Dec 2026: now a footnote under the credits, only when transliteration or English is shown, naming just what's shown)
