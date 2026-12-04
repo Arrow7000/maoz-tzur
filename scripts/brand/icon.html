@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- icon.svg filling the window, for render.mjs. ?square: no rounded corners (iOS and Android round it themselves) -->
+<html>
+  <head>
+    <style>
+      html, body { margin: 0; overflow: hidden; background: transparent; }
+      svg { display: block; width: 100vw; height: 100vh; }
+    </style>
+  </head>
+  <body>
+    <script>
+      fetch("./icon.svg").then((r) => r.text()).then((svg) => {
+        document.body.innerHTML = svg;
+        if (location.search.includes("square")) {
+          document.querySelectorAll("#tile rect").forEach((r) => r.setAttribute("rx", "0"));
+        }
+      });
+    </script>
+  </body>
+</html>
