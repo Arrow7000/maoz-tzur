@@ -97,6 +97,27 @@ const shown = (rest: number, full = 1) =>
 const shift = (k: number) =>
   `calc((var(--background-x) - 50%) * ${k} + 50%) calc((var(--background-y) - 50%) * ${k} + 50%)`;
 
+/**
+ * Bands of the spectrum (as `bands`, on a tile 4× the card) that slide `k`
+ * times as far as the pointer moves. A plain 400% tile pushed that far shows
+ * its edge as a hard line once the card's tilted, so they're drawn on a tile
+ * big enough that a gentler shift moves them just as far.
+ */
+function sweep(angle: string, space: number, k: number) {
+  // --background-x/y stay within 50% ± 14%, so a shift of 3 keeps the tile
+  // within 8%..92% of its travel
+  const gentle = 3;
+  const size = 1 + (3 * k) / gentle;
+  return {
+    image: bands(angle, `${((space * 4) / size).toFixed(3)}%`),
+    size: `${(size * 100).toFixed(1)}% ${(size * 100).toFixed(1)}%`,
+    position: shift(gentle),
+  };
+}
+
+const RAINBOW = sweep("115deg", 2.6, 4);
+const RAYS = sweep("125deg", 3.5, 4.5);
+
 const atPointer = "farthest-corner circle at var(--pointer-x) var(--pointer-y)";
 
 const mask = (image: string) => `
@@ -233,10 +254,10 @@ const Card = styled.div`
     .s1 {
       background-image:
         ${ridges("-55deg", "0.7%")},
-        ${bands("115deg", "2.6%")},
+        ${RAINBOW.image},
         radial-gradient(${atPointer}, hsl(0, 0%, 100%) 0%, hsl(0, 0%, 62%) 30%, hsl(0, 0%, 8%) 90%);
-      background-size: 300% 300%, 400% 400%, 100% 100%;
-      background-position: ${shift(-2.5)}, ${shift(4)}, center;
+      background-size: 300% 300%, ${RAINBOW.size}, 100% 100%;
+      background-position: ${shift(-2.5)}, ${RAINBOW.position}, center;
       background-blend-mode: soft-light, multiply;
       mix-blend-mode: color-dodge;
       filter: brightness(0.8) contrast(1.15) saturate(0.95);
@@ -245,9 +266,9 @@ const Card = styled.div`
 
     /* Iridescence on the navy, where the light falls */
     .s2 {
-      background-image: ${bands("115deg", "2.6%")};
-      background-size: 400% 400%;
-      background-position: ${shift(4)};
+      background-image: ${RAINBOW.image};
+      background-size: ${RAINBOW.size};
+      background-position: ${RAINBOW.position};
       mix-blend-mode: screen;
       opacity: ${shown(0.1, 0.55)};
       ${mask(`radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y), #000 0%, rgba(0,0,0,0.35) 45%, transparent 85%)`)}
@@ -255,18 +276,18 @@ const Card = styled.div`
 
     /* Glitter, in colour */
     .s3 {
-      background-image: ${GLITTER}, ${bands("115deg", "2.6%")}, radial-gradient(${atPointer}, #fff 0%, #555 40%, #222 90%);
-      background-size: 30% auto, 400% 400%, 100% 100%;
-      background-position: ${shift(1.5)}, ${shift(4)}, center;
+      background-image: ${GLITTER}, ${RAINBOW.image}, radial-gradient(${atPointer}, #fff 0%, #555 40%, #222 90%);
+      background-size: 30% auto, ${RAINBOW.size}, 100% 100%;
+      background-position: ${shift(1.5)}, ${RAINBOW.position}, center;
       background-blend-mode: multiply, multiply;
       mix-blend-mode: color-dodge;
       opacity: ${shown(0.5, 1)};
     }
 
     .over {
-      background-image: ${bands("115deg", "2.6%")};
-      background-size: 400% 400%;
-      background-position: ${shift(4)};
+      background-image: ${RAINBOW.image};
+      background-size: ${RAINBOW.size};
+      background-position: ${RAINBOW.position};
       mix-blend-mode: soft-light;
       opacity: ${shown(0.3, 0.6)};
     }
@@ -470,10 +491,10 @@ const Card = styled.div`
     .s1 {
       background-image:
         repeating-conic-gradient(from 0deg at 50% 37%, hsl(0, 0%, 55%) 0deg 3deg, hsl(0, 0%, 15%) 3deg 9deg),
-        ${bands("125deg", "3.5%")},
+        ${RAYS.image},
         radial-gradient(${atPointer}, hsla(0, 0%, 100%, 0.55) 0%, hsla(0, 0%, 0%, 0.65) 80%);
-      background-size: 100% 100%, 400% 400%, 100% 100%;
-      background-position: center, ${shift(4.5)}, center;
+      background-size: 100% 100%, ${RAYS.size}, 100% 100%;
+      background-position: center, ${RAYS.position}, center;
       background-blend-mode: overlay, multiply;
       mix-blend-mode: color-dodge;
       filter: brightness(1) contrast(1.6) saturate(1.5);
@@ -481,18 +502,18 @@ const Card = styled.div`
     }
 
     .s2 {
-      background-image: ${bands("125deg", "3.5%")};
-      background-size: 400% 400%;
-      background-position: ${shift(4.5)};
+      background-image: ${RAYS.image};
+      background-size: ${RAYS.size};
+      background-position: ${RAYS.position};
       mix-blend-mode: screen;
       opacity: ${shown(0.2, 0.55)};
       ${mask(`radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y), #000 0%, rgba(0,0,0,0.4) 50%, transparent 90%)`)}
     }
 
     .s3 {
-      background-image: ${GLITTER}, ${bands("125deg", "3.5%")};
-      background-size: 24% auto, 400% 400%;
-      background-position: ${shift(1.5)}, ${shift(4.5)};
+      background-image: ${GLITTER}, ${RAYS.image};
+      background-size: 24% auto, ${RAYS.size};
+      background-position: ${shift(1.5)}, ${RAYS.position};
       background-blend-mode: multiply;
       mix-blend-mode: color-dodge;
       opacity: ${shown(0.4, 0.9)};
