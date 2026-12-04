@@ -143,6 +143,8 @@ export default function Dreidel({ showToast }: { showToast: ShowToast }) {
         .filter(Boolean)
         .join(" ")}
       onClick={spin}
+      // The 3D one answers a tap by spinning; no ripple over it
+      disableRipple={!!dreidel3d}
       onPointerEnter={hover(true)}
       onPointerLeave={hover(false)}
       aria-label="Spin the dreidel"
@@ -154,8 +156,9 @@ export default function Dreidel({ showToast }: { showToast: ShowToast }) {
         mb: 1,
         transition: (t) => t.transitions.create(["opacity", "background-color"]),
         "&.Dreidel--spinning": { cursor: "progress" },
-        // The 3D one moves when hovered; no grey disc behind it
-        "&.Dreidel--3d:hover": { bgcolor: "transparent" },
+        // The 3D one moves when hovered; no grey disc over it, hovered or
+        // focused (the focus ring stays)
+        "&.Dreidel--3d:hover, &.Dreidel--3d.Mui-focusVisible": { bgcolor: "transparent" },
       }}
     >
       <canvas ref={canvas} className="Dreidel__canvas" aria-hidden="true" />
