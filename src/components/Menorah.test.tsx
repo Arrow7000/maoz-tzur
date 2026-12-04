@@ -148,14 +148,14 @@ describe("Menorah", () => {
 });
 
 describe("holoStyle", () => {
-  it("is cosmos unless asked for another", () => {
-    expect(holoStyle("", null)).toBe("cosmos");
-    expect(holoStyle("?holo=nope", null)).toBe("cosmos");
+  it("is altart unless asked for another", () => {
+    expect(holoStyle("", null)).toBe("altart");
+    expect(holoStyle("?holo=nope", null)).toBe("altart");
   });
 
   it("takes the query parameter first, then what was chosen this session", () => {
     expect(holoStyle("?holo=gold", "radiant")).toBe("gold");
-    expect(holoStyle("?x=1", "altart")).toBe("altart");
+    expect(holoStyle("?x=1", "cosmos")).toBe("cosmos");
   });
 });
 

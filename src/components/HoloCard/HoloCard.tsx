@@ -15,7 +15,7 @@ import {
 
 /**
  * The foils the card can be printed in, chosen with `?holo=` (remembered for
- * the session):
+ * the session; `altart` is the default):
  *
  * - `rainbow`: a rainbow foil over the whole card, in bands that sweep across
  *   as it turns, over etched lines in the window
@@ -27,8 +27,8 @@ import {
  *   menorah, which stays polished brass
  */
 export type HoloStyle = "rainbow" | "cosmos" | "radiant" | "gold" | "altart";
-export const HOLO_STYLES: HoloStyle[] = ["cosmos", "rainbow", "radiant", "gold", "altart"];
-const DEFAULT_STYLE: HoloStyle = "cosmos";
+export const HOLO_STYLES: HoloStyle[] = ["altart", "cosmos", "rainbow", "radiant", "gold"];
+const DEFAULT_STYLE: HoloStyle = "altart";
 const STYLE_KEY = "holo";
 
 export function holoStyle(search: string, stored: string | null): HoloStyle {
